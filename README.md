@@ -139,7 +139,7 @@ I made 23 screens and states in Figma. They cover the main menus, music lists, p
 - [x] Add the basic Now Playing screen.
 - [x] Add color choices and save the selected color.
 - [x] Run the app in the iPhone simulator.
-- [ ] Add the Unit 8 video link.
+- [x] Add the Unit 8 video link.
 - [ ] Push the final folder to GitHub.
 
 ### What I Have So Far
@@ -221,7 +221,7 @@ NANOS does not need networking. The music comes from files the user chooses. The
 
 ## Current Build Video
 
-The Unit 8 video still needs to be recorded and added here.
+[Watch the Unit 8 build video on Google Drive](https://drive.google.com/file/d/1zc4b_Ftd0xQJTPOhs5NxzxqbXBjzEl8M/view?usp=sharing)
 
 The video will show:
 

@@ -13,9 +13,9 @@
 
 ## Still Left
 
-- [ ] Record the simulator video
-- [ ] Upload the video to Google Drive
-- [ ] Add the video link to README.md
+- [x] Record the simulator video
+- [x] Upload the video to Google Drive
+- [x] Add the video link to README.md
 - [ ] Put this folder in the GitHub repository
 - [ ] Push the repository
 - [ ] Make sure codepathreview has access if required
