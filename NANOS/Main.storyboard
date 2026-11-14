@@ -1,0 +1,512 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23094" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="tabbar-controller">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23084"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Tab Bar Controller-->
+        <scene sceneID="tabbar-scene">
+            <objects>
+                <tabBarController id="tabbar-controller" sceneMemberID="viewController">
+                    <tabBar key="tabBar" contentMode="scaleToFill" id="main-tabbar">
+                        <rect key="frame" x="0.0" y="803" width="393" height="49"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </tabBar>
+                    <connections>
+                        <segue destination="player-navigation" kind="relationship" relationship="viewControllers" id="player-tab-segue"/>
+                        <segue destination="discover-navigation" kind="relationship" relationship="viewControllers" id="discover-tab-segue"/>
+                    </connections>
+                </tabBarController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="tabbar-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-1450" y="50"/>
+        </scene>
+
+        <!--Player Navigation Controller-->
+        <scene sceneID="player-navigation-scene">
+            <objects>
+                <navigationController id="player-navigation" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="Player" id="player-tab-item"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="player-navigation-bar">
+                        <rect key="frame" x="0.0" y="59" width="393" height="44"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="main-menu-controller" kind="relationship" relationship="rootViewController" id="player-root-segue"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="player-nav-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-620" y="-500"/>
+        </scene>
+
+        <!--Main Menu-->
+        <scene sceneID="main-menu-scene">
+            <objects>
+                <viewController storyboardIdentifier="MainMenuViewController" id="main-menu-controller" customClass="MainMenuViewController" customModule="NANOS" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="main-menu-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="main-display">
+                                <rect key="frame" x="16" y="75" width="361" height="300"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="NANOS" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="main-header-label">
+                                        <rect key="frame" x="14" y="12" width="220" height="24"/>
+                                        <fontDescription key="fontDescription" type="system" weight="bold" pointSize="18"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="0 songs" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="song-count-label">
+                                        <rect key="frame" x="250" y="14" width="97" height="19"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                    </label>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="main-divider">
+                                        <rect key="frame" x="0.0" y="47" width="361" height="1"/>
+                                        <color key="backgroundColor" systemColor="separatorColor"/>
+                                    </view>
+                                    <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="singleLine" rowHeight="52" translatesAutoresizingMaskIntoConstraints="NO" id="main-menu-table">
+                                        <rect key="frame" x="0.0" y="48" width="361" height="252"/>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                    </tableView>
+                                    <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-playing-container">
+                                        <rect key="frame" x="0.0" y="48" width="361" height="252"/>
+                                        <subviews>
+                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-artwork">
+                                                <rect key="frame" x="16" y="18" width="112" height="112"/>
+                                                <color key="backgroundColor" systemColor="systemGray4Color"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="112" id="main-now-art-width"/>
+                                                    <constraint firstAttribute="height" secondItem="main-now-artwork" secondAttribute="width" id="main-now-art-square"/>
+                                                </constraints>
+                                            </imageView>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Nothing Playing" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-title">
+                                                <rect key="frame" x="144" y="20" width="201" height="24"/>
+                                                <fontDescription key="fontDescription" type="system" weight="bold" pointSize="18"/>
+                                            </label>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Choose a song from Songs" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-artist">
+                                                <rect key="frame" x="144" y="52" width="201" height="20"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                            </label>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="2" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-album">
+                                                <rect key="frame" x="144" y="80" width="201" height="40"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                            </label>
+                                            <progressView opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="750" progress="0.0" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-progress">
+                                                <rect key="frame" x="16" y="150" width="329" height="4"/>
+                                            </progressView>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="0:00" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-elapsed">
+                                                <rect key="frame" x="16" y="165" width="60" height="17"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="12"/>
+                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                            </label>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="-0:00" textAlignment="right" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-remaining">
+                                                <rect key="frame" x="285" y="165" width="60" height="17"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="12"/>
+                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                            </label>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="MENU: Back" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-hint">
+                                                <rect key="frame" x="16" y="205" width="329" height="17"/>
+                                                <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="12"/>
+                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                            </label>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                        <constraints>
+                                            <constraint firstItem="main-now-artwork" firstAttribute="top" secondItem="main-now-playing-container" secondAttribute="top" constant="18" id="main-now-art-top"/>
+                                            <constraint firstItem="main-now-artwork" firstAttribute="leading" secondItem="main-now-playing-container" secondAttribute="leading" constant="16" id="main-now-art-leading"/>
+                                            <constraint firstItem="main-now-title" firstAttribute="top" secondItem="main-now-playing-container" secondAttribute="top" constant="20" id="main-now-title-top"/>
+                                            <constraint firstItem="main-now-title" firstAttribute="leading" secondItem="main-now-artwork" secondAttribute="trailing" constant="16" id="main-now-title-leading"/>
+                                            <constraint firstAttribute="trailing" secondItem="main-now-title" secondAttribute="trailing" constant="16" id="main-now-title-trailing"/>
+                                            <constraint firstItem="main-now-artist" firstAttribute="top" secondItem="main-now-title" secondAttribute="bottom" constant="8" id="main-now-artist-top"/>
+                                            <constraint firstItem="main-now-artist" firstAttribute="leading" secondItem="main-now-title" secondAttribute="leading" id="main-now-artist-leading"/>
+                                            <constraint firstItem="main-now-artist" firstAttribute="trailing" secondItem="main-now-title" secondAttribute="trailing" id="main-now-artist-trailing"/>
+                                            <constraint firstItem="main-now-album" firstAttribute="top" secondItem="main-now-artist" secondAttribute="bottom" constant="6" id="main-now-album-top"/>
+                                            <constraint firstItem="main-now-album" firstAttribute="leading" secondItem="main-now-title" secondAttribute="leading" id="main-now-album-leading"/>
+                                            <constraint firstItem="main-now-album" firstAttribute="trailing" secondItem="main-now-title" secondAttribute="trailing" id="main-now-album-trailing"/>
+                                            <constraint firstItem="main-now-progress" firstAttribute="top" secondItem="main-now-artwork" secondAttribute="bottom" constant="20" id="main-now-progress-top"/>
+                                            <constraint firstItem="main-now-progress" firstAttribute="leading" secondItem="main-now-playing-container" secondAttribute="leading" constant="16" id="main-now-progress-leading"/>
+                                            <constraint firstAttribute="trailing" secondItem="main-now-progress" secondAttribute="trailing" constant="16" id="main-now-progress-trailing"/>
+                                            <constraint firstItem="main-now-elapsed" firstAttribute="top" secondItem="main-now-progress" secondAttribute="bottom" constant="8" id="main-now-elapsed-top"/>
+                                            <constraint firstItem="main-now-elapsed" firstAttribute="leading" secondItem="main-now-progress" secondAttribute="leading" id="main-now-elapsed-leading"/>
+                                            <constraint firstItem="main-now-remaining" firstAttribute="centerY" secondItem="main-now-elapsed" secondAttribute="centerY" id="main-now-remaining-center"/>
+                                            <constraint firstItem="main-now-remaining" firstAttribute="trailing" secondItem="main-now-progress" secondAttribute="trailing" id="main-now-remaining-trailing"/>
+                                            <constraint firstItem="main-now-hint" firstAttribute="top" secondItem="main-now-elapsed" secondAttribute="bottom" constant="18" id="main-now-hint-top"/>
+                                            <constraint firstItem="main-now-hint" firstAttribute="leading" secondItem="main-now-progress" secondAttribute="leading" id="main-now-hint-leading"/>
+                                            <constraint firstItem="main-now-hint" firstAttribute="trailing" secondItem="main-now-progress" secondAttribute="trailing" id="main-now-hint-trailing"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                <constraints>
+                                    <constraint firstItem="main-header-label" firstAttribute="top" secondItem="main-display" secondAttribute="top" constant="12" id="main-header-top"/>
+                                    <constraint firstItem="main-header-label" firstAttribute="leading" secondItem="main-display" secondAttribute="leading" constant="14" id="main-header-leading"/>
+                                    <constraint firstItem="song-count-label" firstAttribute="centerY" secondItem="main-header-label" secondAttribute="centerY" id="song-count-center"/>
+                                    <constraint firstItem="song-count-label" firstAttribute="trailing" secondItem="main-display" secondAttribute="trailing" constant="-14" id="song-count-trailing"/>
+                                    <constraint firstItem="main-header-label" firstAttribute="trailing" relation="lessThanOrEqual" secondItem="song-count-label" secondAttribute="leading" constant="-8" id="main-header-before-count"/>
+                                    <constraint firstItem="main-divider" firstAttribute="top" secondItem="main-display" secondAttribute="top" constant="47" id="main-divider-top"/>
+                                    <constraint firstItem="main-divider" firstAttribute="leading" secondItem="main-display" secondAttribute="leading" id="main-divider-leading"/>
+                                    <constraint firstAttribute="trailing" secondItem="main-divider" secondAttribute="trailing" id="main-divider-trailing"/>
+                                    <constraint firstItem="main-divider" firstAttribute="height" constant="1" id="main-divider-height"/>
+                                    <constraint firstItem="main-menu-table" firstAttribute="top" secondItem="main-divider" secondAttribute="bottom" id="main-table-top"/>
+                                    <constraint firstItem="main-menu-table" firstAttribute="leading" secondItem="main-display" secondAttribute="leading" id="main-table-leading"/>
+                                    <constraint firstAttribute="trailing" secondItem="main-menu-table" secondAttribute="trailing" id="main-table-trailing"/>
+                                    <constraint firstAttribute="bottom" secondItem="main-menu-table" secondAttribute="bottom" id="main-table-bottom"/>
+                                    <constraint firstItem="main-now-playing-container" firstAttribute="top" secondItem="main-divider" secondAttribute="bottom" id="main-now-container-top"/>
+                                    <constraint firstItem="main-now-playing-container" firstAttribute="leading" secondItem="main-display" secondAttribute="leading" id="main-now-container-leading"/>
+                                    <constraint firstAttribute="trailing" secondItem="main-now-playing-container" secondAttribute="trailing" id="main-now-container-trailing"/>
+                                    <constraint firstAttribute="bottom" secondItem="main-now-playing-container" secondAttribute="bottom" id="main-now-container-bottom"/>
+                                </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="12"/></userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="clipsToBounds" value="YES"/>
+                                </userDefinedRuntimeAttributes>
+                            </view>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="click-wheel" customClass="ClickWheelView" customModule="NANOS" customModuleProvider="target">
+                                <rect key="frame" x="76.5" y="391" width="240" height="240"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="240" id="wheel-width"/>
+                                    <constraint firstAttribute="height" secondItem="click-wheel" secondAttribute="width" id="wheel-square"/>
+                                </constraints>
+                            </view>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="main-menu-safe-area"/>
+                        <color key="backgroundColor" systemColor="systemGrayColor"/>
+                        <constraints>
+                            <constraint firstItem="main-display" firstAttribute="top" secondItem="main-menu-safe-area" secondAttribute="top" constant="12" id="display-top"/>
+                            <constraint firstItem="main-display" firstAttribute="leading" secondItem="main-menu-safe-area" secondAttribute="leading" constant="16" id="display-leading"/>
+                            <constraint firstItem="main-menu-safe-area" firstAttribute="trailing" secondItem="main-display" secondAttribute="trailing" constant="16" id="display-trailing"/>
+                            <constraint firstItem="main-display" firstAttribute="height" constant="300" id="display-height"/>
+                            <constraint firstItem="click-wheel" firstAttribute="top" secondItem="main-display" secondAttribute="bottom" constant="16" id="wheel-top"/>
+                            <constraint firstItem="click-wheel" firstAttribute="centerX" secondItem="main-menu-safe-area" secondAttribute="centerX" id="wheel-center-x"/>
+                            <constraint firstItem="main-menu-safe-area" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="click-wheel" secondAttribute="bottom" constant="12" id="wheel-bottom-limit"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="NANOS" id="main-menu-navigation-item"/>
+                    <connections>
+                        <outlet property="headerLabel" destination="main-header-label" id="outlet-main-header"/>
+                        <outlet property="menuTableView" destination="main-menu-table" id="outlet-main-table"/>
+                        <outlet property="nowPlayingAlbumLabel" destination="main-now-album" id="outlet-main-now-album"/>
+                        <outlet property="nowPlayingArtistLabel" destination="main-now-artist" id="outlet-main-now-artist"/>
+                        <outlet property="nowPlayingArtworkView" destination="main-now-artwork" id="outlet-main-now-artwork"/>
+                        <outlet property="nowPlayingContainer" destination="main-now-playing-container" id="outlet-main-now-container"/>
+                        <outlet property="nowPlayingElapsedLabel" destination="main-now-elapsed" id="outlet-main-now-elapsed"/>
+                        <outlet property="nowPlayingHintLabel" destination="main-now-hint" id="outlet-main-now-hint"/>
+                        <outlet property="nowPlayingProgressView" destination="main-now-progress" id="outlet-main-now-progress"/>
+                        <outlet property="nowPlayingRemainingLabel" destination="main-now-remaining" id="outlet-main-now-remaining"/>
+                        <outlet property="nowPlayingTitleLabel" destination="main-now-title" id="outlet-main-now-title"/>
+                        <outlet property="songCountLabel" destination="song-count-label" id="outlet-song-count"/>
+                        <outlet property="wheelView" destination="click-wheel" id="outlet-wheel"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="main-menu-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="220" y="-500"/>
+        </scene>
+
+        <!--Local Songs-->
+        <scene sceneID="local-tracks-scene">
+            <objects>
+                <viewController storyboardIdentifier="LocalTracksViewController" id="local-tracks-controller" customClass="LocalTracksViewController" customModule="NANOS" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="local-tracks-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="singleLine" rowHeight="62" translatesAutoresizingMaskIntoConstraints="NO" id="local-tracks-table">
+                                <rect key="frame" x="0.0" y="59" width="393" height="759"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                            </tableView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="No songs yet. Tap + to import an audio file." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="local-empty-label">
+                                <rect key="frame" x="44" y="403" width="305" height="46"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="local-tracks-safe-area"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="local-tracks-table" firstAttribute="top" secondItem="local-tracks-safe-area" secondAttribute="top" id="local-table-top"/>
+                            <constraint firstItem="local-tracks-table" firstAttribute="leading" secondItem="local-tracks-view" secondAttribute="leading" id="local-table-leading"/>
+                            <constraint firstAttribute="trailing" secondItem="local-tracks-table" secondAttribute="trailing" id="local-table-trailing"/>
+                            <constraint firstAttribute="bottom" secondItem="local-tracks-table" secondAttribute="bottom" id="local-table-bottom"/>
+                            <constraint firstItem="local-empty-label" firstAttribute="centerX" secondItem="local-tracks-safe-area" secondAttribute="centerX" id="local-empty-center-x"/>
+                            <constraint firstItem="local-empty-label" firstAttribute="centerY" secondItem="local-tracks-safe-area" secondAttribute="centerY" id="local-empty-center-y"/>
+                            <constraint firstItem="local-empty-label" firstAttribute="width" relation="lessThanOrEqual" constant="320" id="local-empty-width"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Songs" id="local-tracks-navigation-item"/>
+                    <connections>
+                        <outlet property="emptyLabel" destination="local-empty-label" id="outlet-local-empty"/>
+                        <outlet property="tableView" destination="local-tracks-table" id="outlet-local-table"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="local-tracks-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1060" y="-830"/>
+        </scene>
+
+        <!--Now Playing-->
+        <scene sceneID="now-playing-scene">
+            <objects>
+                <viewController storyboardIdentifier="NowPlayingViewController" id="now-playing-controller" customClass="NowPlayingViewController" customModule="NANOS" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="now-playing-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="now-artwork">
+                                <rect key="frame" x="86.5" y="83" width="220" height="220"/>
+                                <color key="backgroundColor" systemColor="systemGray4Color"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="220" id="now-artwork-width"/>
+                                    <constraint firstAttribute="height" secondItem="now-artwork" secondAttribute="width" id="now-artwork-square"/>
+                                </constraints>
+                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Nothing Playing" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="now-title-label"><rect key="frame" x="28" y="323" width="337" height="29"/><fontDescription key="fontDescription" type="system" weight="bold" pointSize="24"/></label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Import a song to begin" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="now-artist-label"><rect key="frame" x="28" y="360" width="337" height="22"/><fontDescription key="fontDescription" type="system" pointSize="18"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="now-album-label"><rect key="frame" x="28" y="390" width="337" height="19"/><fontDescription key="fontDescription" type="system" pointSize="15"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <slider opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="now-progress-slider"><rect key="frame" x="26" y="429" width="341" height="30"/></slider>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="0:00" translatesAutoresizingMaskIntoConstraints="NO" id="now-elapsed-label"><rect key="frame" x="28" y="463" width="70" height="18"/><fontDescription key="fontDescription" type="system" pointSize="13"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="-0:00" textAlignment="right" translatesAutoresizingMaskIntoConstraints="NO" id="now-remaining-label"><rect key="frame" x="295" y="463" width="70" height="18"/><fontDescription key="fontDescription" type="system" pointSize="13"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="now-previous-button"><rect key="frame" x="62" y="509" width="64" height="64"/><constraints><constraint firstAttribute="width" constant="64" id="previous-width"/><constraint firstAttribute="height" constant="64" id="previous-height"/></constraints></button>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="now-play-button"><rect key="frame" x="164.5" y="497" width="64" height="88"/><constraints><constraint firstAttribute="width" constant="64" id="play-width"/><constraint firstAttribute="height" constant="88" id="play-height"/></constraints></button>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="now-next-button"><rect key="frame" x="267" y="509" width="64" height="64"/><constraints><constraint firstAttribute="width" constant="64" id="next-width"/><constraint firstAttribute="height" constant="64" id="next-height"/></constraints></button>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="VOLUME" translatesAutoresizingMaskIntoConstraints="NO" id="volume-label"><rect key="frame" x="28" y="612" width="62" height="16"/><fontDescription key="fontDescription" type="system" weight="semibold" pointSize="12"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <slider opaque="NO" contentMode="scaleToFill" value="0.65" translatesAutoresizingMaskIntoConstraints="NO" id="now-volume-slider"><rect key="frame" x="96" y="605" width="271" height="30"/></slider>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="now-playing-safe-area"/>
+                        <color key="backgroundColor" systemColor="systemGroupedBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="now-artwork" firstAttribute="top" secondItem="now-playing-safe-area" secondAttribute="top" constant="24" id="artwork-top"/>
+                            <constraint firstItem="now-artwork" firstAttribute="centerX" secondItem="now-playing-safe-area" secondAttribute="centerX" id="artwork-center"/>
+                            <constraint firstItem="now-title-label" firstAttribute="top" secondItem="now-artwork" secondAttribute="bottom" constant="20" id="title-top"/>
+                            <constraint firstItem="now-title-label" firstAttribute="leading" secondItem="now-playing-safe-area" secondAttribute="leading" constant="28" id="title-leading"/>
+                            <constraint firstItem="now-playing-safe-area" firstAttribute="trailing" secondItem="now-title-label" secondAttribute="trailing" constant="28" id="title-trailing"/>
+                            <constraint firstItem="now-artist-label" firstAttribute="top" secondItem="now-title-label" secondAttribute="bottom" constant="8" id="artist-top"/>
+                            <constraint firstItem="now-artist-label" firstAttribute="leading" secondItem="now-title-label" secondAttribute="leading" id="artist-leading"/>
+                            <constraint firstItem="now-artist-label" firstAttribute="trailing" secondItem="now-title-label" secondAttribute="trailing" id="artist-trailing"/>
+                            <constraint firstItem="now-album-label" firstAttribute="top" secondItem="now-artist-label" secondAttribute="bottom" constant="6" id="album-top"/>
+                            <constraint firstItem="now-album-label" firstAttribute="leading" secondItem="now-title-label" secondAttribute="leading" id="album-leading"/>
+                            <constraint firstItem="now-album-label" firstAttribute="trailing" secondItem="now-title-label" secondAttribute="trailing" id="album-trailing"/>
+                            <constraint firstItem="now-progress-slider" firstAttribute="top" secondItem="now-album-label" secondAttribute="bottom" constant="16" id="progress-top"/>
+                            <constraint firstItem="now-progress-slider" firstAttribute="leading" secondItem="now-title-label" secondAttribute="leading" id="progress-leading"/>
+                            <constraint firstItem="now-progress-slider" firstAttribute="trailing" secondItem="now-title-label" secondAttribute="trailing" id="progress-trailing"/>
+                            <constraint firstItem="now-elapsed-label" firstAttribute="top" secondItem="now-progress-slider" secondAttribute="bottom" constant="4" id="elapsed-top"/>
+                            <constraint firstItem="now-elapsed-label" firstAttribute="leading" secondItem="now-title-label" secondAttribute="leading" id="elapsed-leading"/>
+                            <constraint firstItem="now-remaining-label" firstAttribute="top" secondItem="now-progress-slider" secondAttribute="bottom" constant="4" id="remaining-top"/>
+                            <constraint firstItem="now-remaining-label" firstAttribute="trailing" secondItem="now-title-label" secondAttribute="trailing" id="remaining-trailing"/>
+                            <constraint firstItem="now-play-button" firstAttribute="top" secondItem="now-elapsed-label" secondAttribute="bottom" constant="16" id="play-top"/>
+                            <constraint firstItem="now-play-button" firstAttribute="centerX" secondItem="now-playing-safe-area" secondAttribute="centerX" id="play-center"/>
+                            <constraint firstItem="now-previous-button" firstAttribute="centerY" secondItem="now-play-button" secondAttribute="centerY" id="previous-center"/>
+                            <constraint firstItem="now-previous-button" firstAttribute="trailing" secondItem="now-play-button" secondAttribute="leading" constant="-38" id="previous-spacing"/>
+                            <constraint firstItem="now-next-button" firstAttribute="centerY" secondItem="now-play-button" secondAttribute="centerY" id="next-center"/>
+                            <constraint firstItem="now-next-button" firstAttribute="leading" secondItem="now-play-button" secondAttribute="trailing" constant="38" id="next-spacing"/>
+                            <constraint firstItem="volume-label" firstAttribute="top" secondItem="now-play-button" secondAttribute="bottom" constant="20" id="volume-label-top"/>
+                            <constraint firstItem="volume-label" firstAttribute="leading" secondItem="now-title-label" secondAttribute="leading" id="volume-label-leading"/>
+                            <constraint firstItem="now-volume-slider" firstAttribute="centerY" secondItem="volume-label" secondAttribute="centerY" id="volume-slider-center"/>
+                            <constraint firstItem="now-volume-slider" firstAttribute="leading" secondItem="volume-label" secondAttribute="trailing" constant="8" id="volume-slider-leading"/>
+                            <constraint firstItem="now-volume-slider" firstAttribute="trailing" secondItem="now-title-label" secondAttribute="trailing" id="volume-slider-trailing"/>
+                            <constraint firstItem="now-playing-safe-area" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="now-volume-slider" secondAttribute="bottom" constant="20" id="volume-bottom-limit"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Now Playing" id="now-playing-navigation-item"/>
+                    <connections>
+                        <outlet property="albumLabel" destination="now-album-label" id="outlet-now-album"/>
+                        <outlet property="artistLabel" destination="now-artist-label" id="outlet-now-artist"/>
+                        <outlet property="artworkImageView" destination="now-artwork" id="outlet-now-artwork"/>
+                        <outlet property="elapsedLabel" destination="now-elapsed-label" id="outlet-now-elapsed"/>
+                        <outlet property="nextButton" destination="now-next-button" id="outlet-now-next"/>
+                        <outlet property="playPauseButton" destination="now-play-button" id="outlet-now-play"/>
+                        <outlet property="previousButton" destination="now-previous-button" id="outlet-now-previous"/>
+                        <outlet property="progressSlider" destination="now-progress-slider" id="outlet-now-progress"/>
+                        <outlet property="remainingLabel" destination="now-remaining-label" id="outlet-now-remaining"/>
+                        <outlet property="titleLabel" destination="now-title-label" id="outlet-now-title"/>
+                        <outlet property="volumeSlider" destination="now-volume-slider" id="outlet-now-volume"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="now-playing-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1060" y="-150"/>
+        </scene>
+
+        <!--Discover Navigation Controller-->
+        <scene sceneID="discover-navigation-scene">
+            <objects>
+                <navigationController id="discover-navigation" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="Discover" id="discover-tab-item"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="discover-navigation-bar"><rect key="frame" x="0.0" y="59" width="393" height="44"/><autoresizingMask key="autoresizingMask"/></navigationBar>
+                    <connections><segue destination="discover-controller" kind="relationship" relationship="rootViewController" id="discover-root-segue"/></connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="discover-nav-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-620" y="500"/>
+        </scene>
+
+        <!--Discover-->
+        <scene sceneID="discover-scene">
+            <objects>
+                <viewController storyboardIdentifier="DiscoverViewController" id="discover-controller" customClass="DiscoverViewController" customModule="NANOS" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="discover-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <searchBar contentMode="redraw" placeholder="Search public music catalog" translatesAutoresizingMaskIntoConstraints="NO" id="discover-search-bar"><rect key="frame" x="0.0" y="59" width="393" height="56"/><textInputTraits key="textInputTraits" returnKeyType="search"/></searchBar>
+                            <activityIndicatorView opaque="NO" contentMode="scaleToFill" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="discover-activity"><rect key="frame" x="16" y="125" width="20" height="20"/></activityIndicatorView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Search the public catalog." lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="discover-status-label"><rect key="frame" x="44" y="125" width="333" height="20"/><fontDescription key="fontDescription" type="system" pointSize="14"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="singleLine" rowHeight="64" translatesAutoresizingMaskIntoConstraints="NO" id="discover-table"><rect key="frame" x="0.0" y="157" width="393" height="661"/><color key="backgroundColor" systemColor="systemBackgroundColor"/></tableView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="discover-safe-area"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="discover-search-bar" firstAttribute="top" secondItem="discover-safe-area" secondAttribute="top" id="discover-search-top"/>
+                            <constraint firstItem="discover-search-bar" firstAttribute="leading" secondItem="discover-view" secondAttribute="leading" id="discover-search-leading"/>
+                            <constraint firstAttribute="trailing" secondItem="discover-search-bar" secondAttribute="trailing" id="discover-search-trailing"/>
+                            <constraint firstItem="discover-activity" firstAttribute="top" secondItem="discover-search-bar" secondAttribute="bottom" constant="10" id="discover-activity-top"/>
+                            <constraint firstItem="discover-activity" firstAttribute="leading" secondItem="discover-safe-area" secondAttribute="leading" constant="16" id="discover-activity-leading"/>
+                            <constraint firstItem="discover-status-label" firstAttribute="centerY" secondItem="discover-activity" secondAttribute="centerY" id="discover-status-center"/>
+                            <constraint firstItem="discover-status-label" firstAttribute="leading" secondItem="discover-activity" secondAttribute="trailing" constant="8" id="discover-status-leading"/>
+                            <constraint firstItem="discover-safe-area" firstAttribute="trailing" secondItem="discover-status-label" secondAttribute="trailing" constant="16" id="discover-status-trailing"/>
+                            <constraint firstItem="discover-table" firstAttribute="top" secondItem="discover-activity" secondAttribute="bottom" constant="12" id="discover-table-top"/>
+                            <constraint firstItem="discover-table" firstAttribute="leading" secondItem="discover-view" secondAttribute="leading" id="discover-table-leading"/>
+                            <constraint firstAttribute="trailing" secondItem="discover-table" secondAttribute="trailing" id="discover-table-trailing"/>
+                            <constraint firstAttribute="bottom" secondItem="discover-table" secondAttribute="bottom" id="discover-table-bottom"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Discover" id="discover-navigation-item"/>
+                    <connections>
+                        <outlet property="activityIndicator" destination="discover-activity" id="outlet-discover-activity"/>
+                        <outlet property="searchBar" destination="discover-search-bar" id="outlet-discover-search"/>
+                        <outlet property="statusLabel" destination="discover-status-label" id="outlet-discover-status"/>
+                        <outlet property="tableView" destination="discover-table" id="outlet-discover-table"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="discover-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="220" y="500"/>
+        </scene>
+
+        <!--Remote Song Detail-->
+        <scene sceneID="remote-detail-scene">
+            <objects>
+                <viewController storyboardIdentifier="RemoteSongDetailViewController" id="remote-detail-controller" customClass="RemoteSongDetailViewController" customModule="NANOS" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="remote-detail-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="remote-artwork"><rect key="frame" x="86.5" y="91" width="220" height="220"/><color key="backgroundColor" systemColor="systemGray4Color"/><constraints><constraint firstAttribute="width" constant="220" id="remote-artwork-width"/><constraint firstAttribute="height" secondItem="remote-artwork" secondAttribute="width" id="remote-artwork-square"/></constraints></imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Song Title" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-title-label"><rect key="frame" x="28" y="335" width="337" height="29"/><fontDescription key="fontDescription" type="system" weight="bold" pointSize="24"/></label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Artist" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-artist-label"><rect key="frame" x="28" y="374" width="337" height="22"/><fontDescription key="fontDescription" type="system" pointSize="18"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Album:" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-album-label"><rect key="frame" x="28" y="414" width="337" height="20"/><fontDescription key="fontDescription" type="system" pointSize="16"/></label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Genre:" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-genre-label"><rect key="frame" x="28" y="444" width="337" height="20"/><fontDescription key="fontDescription" type="system" pointSize="16"/></label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Public API data" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-source-label"><rect key="frame" x="36" y="500" width="321" height="56"/><fontDescription key="fontDescription" type="system" pointSize="13"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="remote-detail-safe-area"/>
+                        <color key="backgroundColor" systemColor="systemGroupedBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="remote-artwork" firstAttribute="top" secondItem="remote-detail-safe-area" secondAttribute="top" constant="32" id="remote-artwork-top"/>
+                            <constraint firstItem="remote-artwork" firstAttribute="centerX" secondItem="remote-detail-safe-area" secondAttribute="centerX" id="remote-artwork-center"/>
+                            <constraint firstItem="remote-title-label" firstAttribute="top" secondItem="remote-artwork" secondAttribute="bottom" constant="24" id="remote-title-top"/>
+                            <constraint firstItem="remote-title-label" firstAttribute="leading" secondItem="remote-detail-safe-area" secondAttribute="leading" constant="28" id="remote-title-leading"/>
+                            <constraint firstItem="remote-detail-safe-area" firstAttribute="trailing" secondItem="remote-title-label" secondAttribute="trailing" constant="28" id="remote-title-trailing"/>
+                            <constraint firstItem="remote-artist-label" firstAttribute="top" secondItem="remote-title-label" secondAttribute="bottom" constant="10" id="remote-artist-top"/>
+                            <constraint firstItem="remote-artist-label" firstAttribute="leading" secondItem="remote-title-label" secondAttribute="leading" id="remote-artist-leading"/>
+                            <constraint firstItem="remote-artist-label" firstAttribute="trailing" secondItem="remote-title-label" secondAttribute="trailing" id="remote-artist-trailing"/>
+                            <constraint firstItem="remote-album-label" firstAttribute="top" secondItem="remote-artist-label" secondAttribute="bottom" constant="18" id="remote-album-top"/>
+                            <constraint firstItem="remote-album-label" firstAttribute="leading" secondItem="remote-title-label" secondAttribute="leading" id="remote-album-leading"/>
+                            <constraint firstItem="remote-album-label" firstAttribute="trailing" secondItem="remote-title-label" secondAttribute="trailing" id="remote-album-trailing"/>
+                            <constraint firstItem="remote-genre-label" firstAttribute="top" secondItem="remote-album-label" secondAttribute="bottom" constant="10" id="remote-genre-top"/>
+                            <constraint firstItem="remote-genre-label" firstAttribute="leading" secondItem="remote-title-label" secondAttribute="leading" id="remote-genre-leading"/>
+                            <constraint firstItem="remote-genre-label" firstAttribute="trailing" secondItem="remote-title-label" secondAttribute="trailing" id="remote-genre-trailing"/>
+                            <constraint firstItem="remote-source-label" firstAttribute="top" secondItem="remote-genre-label" secondAttribute="bottom" constant="32" id="remote-source-top"/>
+                            <constraint firstItem="remote-source-label" firstAttribute="leading" secondItem="remote-detail-safe-area" secondAttribute="leading" constant="36" id="remote-source-leading"/>
+                            <constraint firstItem="remote-detail-safe-area" firstAttribute="trailing" secondItem="remote-source-label" secondAttribute="trailing" constant="36" id="remote-source-trailing"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Song Details" id="remote-detail-navigation-item"/>
+                    <connections>
+                        <outlet property="albumLabel" destination="remote-album-label" id="outlet-remote-album"/>
+                        <outlet property="artistLabel" destination="remote-artist-label" id="outlet-remote-artist"/>
+                        <outlet property="artworkImageView" destination="remote-artwork" id="outlet-remote-artwork"/>
+                        <outlet property="genreLabel" destination="remote-genre-label" id="outlet-remote-genre"/>
+                        <outlet property="sourceLabel" destination="remote-source-label" id="outlet-remote-source"/>
+                        <outlet property="titleLabel" destination="remote-title-label" id="outlet-remote-title"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="remote-detail-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1060" y="500"/>
+        </scene>
+
+        <!--Track Editor-->
+        <scene sceneID="track-editor-scene">
+            <objects>
+                <viewController storyboardIdentifier="TrackEditorViewController" id="track-editor-controller" customClass="TrackEditorViewController" customModule="NANOS" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="track-editor-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="editor-artwork"><rect key="frame" x="116.5" y="83" width="160" height="160"/><color key="backgroundColor" systemColor="systemGray4Color"/><constraints><constraint firstAttribute="width" constant="160" id="editor-artwork-width"/><constraint firstAttribute="height" secondItem="editor-artwork" secondAttribute="width" id="editor-artwork-square"/></constraints></imageView>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="editor-choose-button"><rect key="frame" x="24" y="263" width="345" height="44"/><constraints><constraint firstAttribute="height" constant="44" id="editor-choose-height"/></constraints><state key="normal" title="Choose Cover Image"/></button>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="editor-remove-button"><rect key="frame" x="24" y="315" width="345" height="40"/><color key="tintColor" systemColor="systemRedColor"/><constraints><constraint firstAttribute="height" constant="40" id="editor-remove-height"/></constraints><state key="normal" title="Remove Cover Image"/></button>
+                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Song Title" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-title-field"><rect key="frame" x="24" y="379" width="345" height="50"/><constraints><constraint firstAttribute="height" constant="50" id="editor-title-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
+                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Artist" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-artist-field"><rect key="frame" x="24" y="441" width="345" height="50"/><constraints><constraint firstAttribute="height" constant="50" id="editor-artist-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
+                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Album" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-album-field"><rect key="frame" x="24" y="503" width="345" height="50"/><constraints><constraint firstAttribute="height" constant="50" id="editor-album-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="These changes only affect how the song appears inside NANOS. The original file is not edited." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="editor-help-label"><rect key="frame" x="32" y="577" width="329" height="48"/><fontDescription key="fontDescription" type="system" pointSize="13"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="track-editor-safe-area"/>
+                        <color key="backgroundColor" systemColor="systemGroupedBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="editor-artwork" firstAttribute="top" secondItem="track-editor-safe-area" secondAttribute="top" constant="24" id="editor-artwork-top"/>
+                            <constraint firstItem="editor-artwork" firstAttribute="centerX" secondItem="track-editor-safe-area" secondAttribute="centerX" id="editor-artwork-center"/>
+                            <constraint firstItem="editor-choose-button" firstAttribute="top" secondItem="editor-artwork" secondAttribute="bottom" constant="20" id="editor-choose-top"/>
+                            <constraint firstItem="editor-choose-button" firstAttribute="leading" secondItem="track-editor-safe-area" secondAttribute="leading" constant="24" id="editor-choose-leading"/>
+                            <constraint firstItem="track-editor-safe-area" firstAttribute="trailing" secondItem="editor-choose-button" secondAttribute="trailing" constant="24" id="editor-choose-trailing"/>
+                            <constraint firstItem="editor-remove-button" firstAttribute="top" secondItem="editor-choose-button" secondAttribute="bottom" constant="8" id="editor-remove-top"/>
+                            <constraint firstItem="editor-remove-button" firstAttribute="leading" secondItem="editor-choose-button" secondAttribute="leading" id="editor-remove-leading"/>
+                            <constraint firstItem="editor-remove-button" firstAttribute="trailing" secondItem="editor-choose-button" secondAttribute="trailing" id="editor-remove-trailing"/>
+                            <constraint firstItem="editor-title-field" firstAttribute="top" secondItem="editor-remove-button" secondAttribute="bottom" constant="24" id="editor-title-top"/>
+                            <constraint firstItem="editor-title-field" firstAttribute="leading" secondItem="track-editor-safe-area" secondAttribute="leading" constant="24" id="editor-title-leading"/>
+                            <constraint firstItem="track-editor-safe-area" firstAttribute="trailing" secondItem="editor-title-field" secondAttribute="trailing" constant="24" id="editor-title-trailing"/>
+                            <constraint firstItem="editor-artist-field" firstAttribute="top" secondItem="editor-title-field" secondAttribute="bottom" constant="12" id="editor-artist-top"/>
+                            <constraint firstItem="editor-artist-field" firstAttribute="leading" secondItem="editor-title-field" secondAttribute="leading" id="editor-artist-leading"/>
+                            <constraint firstItem="editor-artist-field" firstAttribute="trailing" secondItem="editor-title-field" secondAttribute="trailing" id="editor-artist-trailing"/>
+                            <constraint firstItem="editor-album-field" firstAttribute="top" secondItem="editor-artist-field" secondAttribute="bottom" constant="12" id="editor-album-top"/>
+                            <constraint firstItem="editor-album-field" firstAttribute="leading" secondItem="editor-title-field" secondAttribute="leading" id="editor-album-leading"/>
+                            <constraint firstItem="editor-album-field" firstAttribute="trailing" secondItem="editor-title-field" secondAttribute="trailing" id="editor-album-trailing"/>
+                            <constraint firstItem="editor-help-label" firstAttribute="top" secondItem="editor-album-field" secondAttribute="bottom" constant="24" id="editor-help-top"/>
+                            <constraint firstItem="editor-help-label" firstAttribute="leading" secondItem="track-editor-safe-area" secondAttribute="leading" constant="32" id="editor-help-leading"/>
+                            <constraint firstItem="track-editor-safe-area" firstAttribute="trailing" secondItem="editor-help-label" secondAttribute="trailing" constant="32" id="editor-help-trailing"/>
+                            <constraint firstItem="track-editor-safe-area" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="editor-help-label" secondAttribute="bottom" constant="20" id="editor-help-bottom"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Edit Song" id="track-editor-navigation-item"/>
+                    <connections>
+                        <outlet property="albumField" destination="editor-album-field" id="outlet-editor-album"/>
+                        <outlet property="artistField" destination="editor-artist-field" id="outlet-editor-artist"/>
+                        <outlet property="artworkView" destination="editor-artwork" id="outlet-editor-artwork"/>
+                        <outlet property="chooseArtworkButton" destination="editor-choose-button" id="outlet-editor-choose"/>
+                        <outlet property="removeArtworkButton" destination="editor-remove-button" id="outlet-editor-remove"/>
+                        <outlet property="titleField" destination="editor-title-field" id="outlet-editor-title"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="track-editor-first-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1900" y="-830"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="secondaryLabelColor"><color red="0.2352941176" green="0.2352941176" blue="0.262745098" alpha="0.6" colorSpace="custom" customColorSpace="sRGB"/></systemColor>
+        <systemColor name="separatorColor"><color red="0.2352941176" green="0.2352941176" blue="0.262745098" alpha="0.29" colorSpace="custom" customColorSpace="sRGB"/></systemColor>
+        <systemColor name="systemBackgroundColor"><color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/></systemColor>
+        <systemColor name="systemGray4Color"><color red="0.8196078431" green="0.8196078431" blue="0.8392156863" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></systemColor>
+        <systemColor name="systemGrayColor"><color red="0.5568627451" green="0.5568627451" blue="0.5764705882" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></systemColor>
+        <systemColor name="systemGroupedBackgroundColor"><color red="0.9490196078" green="0.9490196078" blue="0.968627451" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></systemColor>
+        <systemColor name="systemRedColor"><color red="1" green="0.231372549" blue="0.1882352941" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></systemColor>
+    </resources>
+</document>

@@ -7,16 +7,45 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000000000000000000001 /* NANOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* NANOSApp.swift */; };
-		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* ContentView.swift */; };
+		A10000000000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* AppDelegate.swift */; };
+		A10000000000000000000002 /* MainMenuViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* MainMenuViewController.swift */; };
 		A10000000000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* Assets.xcassets */; };
+		A10000000000000000000005 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* SceneDelegate.swift */; };
+		A10000000000000000000006 /* Track.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* Track.swift */; };
+		A10000000000000000000007 /* MusicLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* MusicLibrary.swift */; };
+		A10000000000000000000008 /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* AudioPlayer.swift */; };
+		A10000000000000000000009 /* ClickWheelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* ClickWheelView.swift */; };
+		A1000000000000000000000A /* TrackEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* TrackEditorViewController.swift */; };
+		A1000000000000000000000B /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000B /* Main.storyboard */; };
+		A1000000000000000000000C /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000C /* AppEnvironment.swift */; };
+		A1000000000000000000000D /* NanosTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D /* NanosTheme.swift */; };
+		A1000000000000000000000E /* ITunesService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* ITunesService.swift */; };
+		A1000000000000000000000F /* LocalTracksViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* LocalTracksViewController.swift */; };
+		A10000000000000000000010 /* NowPlayingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* NowPlayingViewController.swift */; };
+		A10000000000000000000011 /* DiscoverViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* DiscoverViewController.swift */; };
+		A10000000000000000000012 /* RemoteSongDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* RemoteSongDetailViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		B10000000000000000000001 /* NANOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NANOSApp.swift; sourceTree = "<group>"; };
-		B10000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B10000000000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		B10000000000000000000002 /* MainMenuViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuViewController.swift; sourceTree = "<group>"; };
 		B10000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B10000000000000000000004 /* NANOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NANOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000000000000000000005 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		B10000000000000000000006 /* Track.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Track.swift; sourceTree = "<group>"; };
+		B10000000000000000000007 /* MusicLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicLibrary.swift; sourceTree = "<group>"; };
+		B10000000000000000000008 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
+		B10000000000000000000009 /* ClickWheelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClickWheelView.swift; sourceTree = "<group>"; };
+		B1000000000000000000000A /* TrackEditorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackEditorViewController.swift; sourceTree = "<group>"; };
+		B1000000000000000000000B /* Main.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Main.storyboard; sourceTree = "<group>"; };
+		B1000000000000000000000C /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		B1000000000000000000000D /* NanosTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NanosTheme.swift; sourceTree = "<group>"; };
+		B1000000000000000000000E /* ITunesService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ITunesService.swift; sourceTree = "<group>"; };
+		B1000000000000000000000F /* LocalTracksViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalTracksViewController.swift; sourceTree = "<group>"; };
+		B10000000000000000000010 /* NowPlayingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingViewController.swift; sourceTree = "<group>"; };
+		B10000000000000000000011 /* DiscoverViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverViewController.swift; sourceTree = "<group>"; };
+		B10000000000000000000012 /* RemoteSongDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSongDetailViewController.swift; sourceTree = "<group>"; };
+		B10000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -41,8 +70,23 @@
 		C10000000000000000000002 /* NANOS */ = {
 			isa = PBXGroup;
 			children = (
-				B10000000000000000000001 /* NANOSApp.swift */,
-				B10000000000000000000002 /* ContentView.swift */,
+				B10000000000000000000013 /* Info.plist */,
+				B1000000000000000000000B /* Main.storyboard */,
+				B10000000000000000000001 /* AppDelegate.swift */,
+				B10000000000000000000005 /* SceneDelegate.swift */,
+				B10000000000000000000002 /* MainMenuViewController.swift */,
+				B1000000000000000000000F /* LocalTracksViewController.swift */,
+				B10000000000000000000010 /* NowPlayingViewController.swift */,
+				B10000000000000000000011 /* DiscoverViewController.swift */,
+				B10000000000000000000012 /* RemoteSongDetailViewController.swift */,
+				B10000000000000000000009 /* ClickWheelView.swift */,
+				B1000000000000000000000A /* TrackEditorViewController.swift */,
+				B1000000000000000000000C /* AppEnvironment.swift */,
+				B1000000000000000000000D /* NanosTheme.swift */,
+				B1000000000000000000000E /* ITunesService.swift */,
+				B10000000000000000000006 /* Track.swift */,
+				B10000000000000000000007 /* MusicLibrary.swift */,
+				B10000000000000000000008 /* AudioPlayer.swift */,
 				B10000000000000000000003 /* Assets.xcassets */,
 			);
 			path = NANOS;
@@ -115,6 +159,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000003 /* Assets.xcassets in Resources */,
+				A1000000000000000000000B /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -125,8 +170,21 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000001 /* NANOSApp.swift in Sources */,
-				A10000000000000000000002 /* ContentView.swift in Sources */,
+				A10000000000000000000001 /* AppDelegate.swift in Sources */,
+				A10000000000000000000005 /* SceneDelegate.swift in Sources */,
+				A10000000000000000000002 /* MainMenuViewController.swift in Sources */,
+				A1000000000000000000000F /* LocalTracksViewController.swift in Sources */,
+				A10000000000000000000010 /* NowPlayingViewController.swift in Sources */,
+				A10000000000000000000011 /* DiscoverViewController.swift in Sources */,
+				A10000000000000000000012 /* RemoteSongDetailViewController.swift in Sources */,
+				A10000000000000000000009 /* ClickWheelView.swift in Sources */,
+				A1000000000000000000000A /* TrackEditorViewController.swift in Sources */,
+				A1000000000000000000000C /* AppEnvironment.swift in Sources */,
+				A1000000000000000000000D /* NanosTheme.swift in Sources */,
+				A1000000000000000000000E /* ITunesService.swift in Sources */,
+				A10000000000000000000006 /* Track.swift in Sources */,
+				A10000000000000000000007 /* MusicLibrary.swift in Sources */,
+				A10000000000000000000008 /* AudioPlayer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -181,12 +239,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NANOS/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -208,12 +262,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NANOS/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

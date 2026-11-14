@@ -52,7 +52,9 @@ It solves a real problem, but it would mostly be another list app. It also is no
 
 I picked NANOS because it was the idea I was most interested in and it still has a realistic scope.
 
-The app will import, organize, and play local audio. It will not record, trim, mix, master, or edit the actual sound. It will not connect to Apple Music or Spotify.
+The app will import, organize, and play local audio. It will not record, trim, mix, master, or edit the actual sound. It will not connect to a Spotify or Apple Music account.
+
+The final class rubric also requires a public API, so I added a separate Discover tab that searches public music metadata with the iTunes Search API. That tab does not stream music, access anybody's Apple Music library, or upload private demos. The main NANOS library still stays local.
 
 ## Main Features
 
@@ -64,6 +66,7 @@ The app will import, organize, and play local audio. It will not record, trim, m
 6. Editing the displayed title, artist, album, and artwork
 7. Different player colors
 8. Local storage
+9. Public music-metadata search for the required URLSession feature
 
 ## Why It Makes Sense on an iPhone
 

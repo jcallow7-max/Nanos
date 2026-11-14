@@ -2,240 +2,228 @@
 
 Submitted by: **Jackson S. Calloway**
 
-## What is NANOS?
+## What NANOS Is
 
-NANOS is basically an iPod-style app for local music files. The phone itself becomes the player, so it is not a picture of a little iPod sitting inside the screen. The display is at the top and the click wheel is at the bottom.
+NANOS is a local music player for demos, unreleased songs, beats, and any other audio files that are already on your phone. I wanted it to feel like an old click-wheel player instead of a normal file manager. On the main screen, the top half is the display and the bottom half is the wheel. The phone itself is the player.
 
-The main reason I wanted to make this is because I have demos, unreleased songs, and other audio files that are not on streaming. I wanted a simple place to keep them that also looks more interesting than a normal Files folder.
+The main library is local. NANOS does not sign into Apple Music or Spotify, upload private music, record audio, trim songs, or edit the actual sound. It only lets the user import a file, play it, and change the title, artist, album, or artwork shown inside the app.
 
-This app will not connect to Apple Music, Spotify, or any other streaming service. It also will not record, trim, mix, or edit audio. The only editing will be basic information such as the song name, artist, album, and cover image.
+The Discover tab uses the public iTunes Search API because this capstone requires a public API. It only looks up public song metadata. It does **not** connect to the user's Apple Music account and it does not add those results to the private NANOS library.
+
+## Why I Made It
+
+I make music and end up with demos that are not on streaming. Those files usually sit in random folders with no cover or organization. NANOS gives them one place to live and makes listening to them feel more like using a real music player than opening a file in Files.
 
 ## App Evaluation
 
 - **Category:** Music / Entertainment
-- **Mobile:** The wheel depends on touch gestures and eventually haptics. The app will also use the iOS Files picker and local storage.
-- **Story:** Demos usually end up sitting in random folders. This gives them one place to live while making the phone feel like an old music player.
-- **Market:** This could be useful for musicians, producers, people with unreleased music, or anybody who likes older music players.
-- **Habit:** I could use it whenever I want to check a demo or listen to files that are not on streaming.
-- **Scope:** The app is realistic for the capstone because it is local. There are no accounts, servers, subscriptions, or streaming APIs.
+- **Mobile:** Uses the touchscreen click wheel, haptics, Files picker, photo picker, and local iPhone storage.
+- **Story:** Demos and unreleased songs deserve something better than a random folder.
+- **Market:** Musicians, producers, people with unreleased music, or anybody who likes older music players.
+- **Habit:** I could open it whenever I want to check a demo or listen to something that is not on streaming.
+- **Scope:** Local importing and playback are the core. The API tab is a small metadata lookup feature added for the course requirement.
 
-## Product Spec
+## Main User Stories
 
-### User Stories
+### Implemented in the Project
 
-#### Working Right Now
+- [x] User can open NANOS to a UIKit click-wheel interface.
+- [x] User can rotate the virtual wheel to move the highlighted menu row.
+- [x] User can press the center button to select a menu item.
+- [x] User can import an audio file with the iOS Files picker.
+- [x] NANOS copies the imported audio into its Documents folder.
+- [x] User can see imported songs in a table view.
+- [x] User can select a song and return to the embedded Now Playing display without losing the click wheel.
+- [x] User can play, pause, seek, change volume, and move to the previous or next local song.
+- [x] User can edit the displayed title, artist, album, and cover image.
+- [x] User can favorite or delete a local song with swipe actions.
+- [x] User can change the NANOS color.
+- [x] The custom `Track` array is encoded with `Codable` and stored in `UserDefaults`.
+- [x] The selected appearance is also stored in `UserDefaults`.
+- [x] User can open the Discover tab and search public song metadata.
+- [x] Discover uses `URLSession`, an escaping completion closure, and `Codable` JSON models.
+- [x] User can select an API result and pass it to a separate detail controller.
+- [x] The interface is built with UIKit, `Main.storyboard`, and Auto Layout.
+- [x] The app includes both navigation controllers and a tab bar controller.
+- [x] The project contains no SwiftUI.
 
-- [x] User can see the full-screen NANOS interface.
-- [x] User can rotate the virtual wheel to move through a menu.
-- [x] User can press the center button to select something.
-- [x] User can press Menu to go back.
-- [x] User can open the Music menu.
-- [x] User can open a basic Now Playing screen.
-- [x] User can use the previous, next, and play/pause buttons with placeholder tracks.
-- [x] User can rotate the wheel on Now Playing to change the displayed volume.
-- [x] User can change the player between Graphite, Silver, Blue, Purple, and Pink.
-- [x] The selected player color stays saved after relaunching the app.
+### Final Checks That Must Be Done on a Mac
 
-#### Planned Required Features
-
-- [ ] User can import an MP3, M4A, or supported WAV file from Files.
-- [ ] Imported audio is copied into NANOS's local folder.
-- [ ] User can edit the displayed title, artist, album, and artwork.
-- [ ] User can browse imported files under Songs, Artists, and Albums.
-- [ ] User can play, pause, skip, restart, and scrub through real audio.
-- [ ] User can see accurate artwork and progress on Now Playing.
-- [ ] Imported songs stay saved after the app is closed.
-
-#### Optional Features
-
-- [ ] User can create playlists.
-- [ ] User can favorite songs.
-- [ ] User can shuffle or repeat music.
-- [ ] Audio can continue playing in the background.
-- [ ] Lock-screen controls are available.
-- [ ] The wheel can use haptics or a click sound.
-- [ ] User can search a larger library.
+- [ ] Build the final project in Xcode with Command-B.
+- [ ] Run it in an iPhone simulator and confirm the first screen appears.
+- [ ] Import and play at least one real MP3 or M4A file.
+- [ ] Close and relaunch the app to confirm the local library returns.
+- [ ] Search in Discover and open a result.
+- [ ] Fix anything found during the final simulator test.
+- [ ] Record the final walkthrough video.
 
 ## Screens
 
-### Main Menu
+### Player Tab / Main Menu
 
-The main menu will eventually include Music, Now Playing, Import Song, Settings, and About.
+The main menu has Songs, Now Playing, Import Song, Appearance, and About. The wheel moves through the menu and the center button opens the selected item.
 
-### Music
+### Songs
 
-The Music section will include Playlists, Artists, Albums, Songs, Recently Added, Favorites, and Shuffle Songs.
-
-### Songs, Artists, and Albums
-
-These screens will organize the files the user imported. Selecting a song will open Now Playing.
-
-### Import Song
-
-This will open the Files picker. After choosing a file, the user will be able to check or change the song information before saving it.
+Shows the local imported library in a `UITableView`. Selecting a row passes that `Track` back to the main player and changes its upper display to Now Playing. Swiping a row gives the user Edit, Favorite, and Delete actions.
 
 ### Now Playing
 
-This screen will show the cover, song title, artist, progress, and playback state. The wheel buttons will control the song.
+Now Playing is a state inside the nano's upper display, not a separate full-screen page. It shows the cover, title, artist, album, progress, time, and volume while the click wheel stays visible. The wheel controls play/pause, previous, next, and volume. `MENU` returns the display to the menu.
 
-### Settings and Appearance
+### Edit Song
 
-This will control the player color, highlight color, haptics, click sound, and other appearance settings.
+Lets the user change only the information NANOS displays. It uses text fields and `PHPickerViewController` for a cover image. The original audio file is not modified.
 
-### About
+### Discover Tab
 
-This will explain what NANOS is and show the app version.
+Searches the public iTunes Search API with `URLSession`. The results are decoded into Swift structs and displayed in a second table view.
+
+### Song Details
+
+Receives the selected `RemoteSong` from Discover and shows its title, artist, album, and genre.
 
 ## Navigation
 
-NANOS does not use a normal tab bar. The wheel and nested menus are the navigation.
+The storyboard starts with a `UITabBarController`.
 
-- Main Menu
-  - Music
-  - Now Playing
-  - Import Song
-  - Settings
-  - About
-- Music
-  - Playlists
-  - Artists
-  - Albums
+- **Player tab** — `UINavigationController`
+  - Main Menu / embedded Now Playing display
   - Songs
-  - Recently Added
-  - Favorites
-- Import Song
-  - File picker
-  - Song information
-  - Music library
-- Settings
-  - Appearance
-  - Wheel feedback
-  - About
+  - Edit Song (modal navigation controller)
+- **Discover tab** — `UINavigationController`
+  - Search Results
+  - Song Details
+
+This setup satisfies the course requirement while keeping the click wheel as the main visual idea of NANOS.
+
+## Final Capstone Requirement Map
+
+| Requirement | Where it is shown |
+| --- | --- |
+| Swift classes | View controllers, `MusicLibrary`, `AudioPlayer`, `ITunesService` |
+| Swift structs | `Track`, `RemoteSong`, `ITunesSearchResponse`, `MainMenuItem` |
+| Swift enums | `NanosTheme`, `MainMenuAction`, `MusicSearchError`, `LibraryError` |
+| Functions and optionals | Used throughout the controllers, library, player, and API service |
+| Typecasting | HTTP response cast in `ITunesService`; image cast in the artwork picker |
+| Closure | Wheel callbacks, alert actions, playback updates, and API completion |
+| Escaping closure | `MusicSearching.search(term:completion:)` |
+| Custom protocol | `MusicSearching`, separate from the table view protocols |
+| UIKit | Every screen and control |
+| Interface Builder | All main app scenes are in `Main.storyboard` |
+| Auto Layout | Storyboard constraints position every main scene |
+| UILabel / UIButton | Main menu, Now Playing, Discover, and detail screens |
+| UITableView | Local Songs, main menu, and Discover results |
+| UINavigationController | Both tabs contain a navigation controller |
+| UITabBarController | Root controller with Player and Discover tabs |
+| URLSession API | Public iTunes Search API in `ITunesService.swift` |
+| Codable JSON | `ITunesSearchResponse` and `RemoteSong` decode API JSON |
+| Display API data | Discover results and Song Details |
+| Data passing | `Track` from Songs back to the embedded player; `RemoteSong` to Song Details |
+| UserDefaults persistence | Encoded `[Track]` library and saved appearance |
+| No SwiftUI | No SwiftUI files or imports exist in the project |
+
+## How the Code Is Split Up
+
+- `Info.plist`, `AppDelegate.swift`, and `SceneDelegate.swift` handle the iOS app and scene lifecycle. `SceneDelegate` creates the tab/navigation structure and loads the two main screens from `Main.storyboard`.
+- `Main.storyboard` contains the tab bar, both navigation controllers, and the main screens with Auto Layout constraints.
+- `MainMenuViewController.swift` connects the click wheel to the menu and swaps the nano display between the menu and embedded Now Playing.
+- `ClickWheelView.swift` turns circular finger movement into clockwise or counterclockwise steps and handles its buttons.
+- `LocalTracksViewController.swift` displays the saved local library and passes a selected `Track` back to the main player display.
+- `TrackEditorViewController.swift` edits the displayed metadata and cover image.
+- `Track.swift` defines the custom local song model and conforms to `Codable`.
+- `MusicLibrary.swift` copies audio files, encodes the `Track` array, and stores it in `UserDefaults`.
+- `AudioPlayer.swift` wraps `AVAudioPlayer` and handles playback, progress, seeking, volume, previous, and next.
+- `ITunesService.swift` defines the custom networking protocol, API models, `URLSession` request, escaping closure, and JSON decoding.
+- `DiscoverViewController.swift` searches and displays API results.
+- `RemoteSongDetailViewController.swift` receives and displays one selected API result.
+- `AppEnvironment.swift` keeps one shared library, player, and search service.
+- `NanosTheme.swift` defines the color choices as an enum.
+
+## Frameworks and APIs
+
+- **UIKit:** Storyboard scenes, view controllers, labels, buttons, tables, tab bar, navigation, alerts, sliders, and Auto Layout.
+- **URLSession:** Makes the public catalog request.
+- **iTunes Search API:** Returns public song metadata as JSON. No key or user account is needed.
+- **Codable / JSONEncoder / JSONDecoder:** Decodes API JSON and encodes the custom local `Track` data.
+- **UserDefaults:** Stores the encoded `[Track]` data and selected theme.
+- **AVFoundation / AVAudioPlayer:** Plays imported local audio and reads duration.
+- **UIDocumentPickerViewController:** Lets the user choose an audio file from Files.
+- **FileManager:** Creates the NANOS audio folder and copies or deletes local audio.
+- **PhotosUI / PHPickerViewController:** Lets the user choose cover artwork.
+- **UIPanGestureRecognizer:** Reads circular finger movement on the wheel.
+- **UISelectionFeedbackGenerator:** Adds a small haptic step while rotating the wheel.
+
+## Data Stored by NANOS
+
+The actual audio files live in the app's Documents folder. The custom `[Track]` array is encoded to `Data` and saved in `UserDefaults`, which is the persistence method required for this capstone.
+
+| `Track` property | Type | Purpose |
+| --- | --- | --- |
+| `id` | `UUID` | Unique song ID |
+| `title` | `String` | Display title |
+| `artist` | `String` | Display artist |
+| `album` | `String` | Display album |
+| `audioFileName` | `String` | Name of the copied audio file |
+| `artworkData` | `Data?` | Optional cover image |
+| `duration` | `Double` | Song length |
+| `dateAdded` | `Date` | Import date |
+| `isFavorite` | `Bool` | Favorite state |
 
 ## Wireframes
 
-I made 23 screens and states in Figma. They cover the main menus, music lists, playback screens, settings, importing, editing song information, and empty/error states.
+The Figma work covers the original click-wheel menus, local music lists, playback, importing, editing, appearance, and empty states.
 
 ![NANOS wireframes](wireframes/NANOS_Wireframes.png)
 
-[Open the full NANOS Figma file](https://www.figma.com/design/QN8o3vfTcL8NwbtO96TbFs/Untitled?node-id=0-1&p=f&t=Q44QyHb3ywjYFNi2-0)
+[Open the NANOS Figma file](https://www.figma.com/design/QN8o3vfTcL8NwbtO96TbFs/Untitled?node-id=0-1&p=f&t=Q44QyHb3ywjYFNi2-0)
 
-## Sprint Plan
+## Sprint Progress
 
-### Sprint 1 — Unit 8
+### Unit 8 — Planning and First Interface
 
-**Goal:** Finish the planning files and get a basic version of the interface running before the Unit 8 deadline.
+- [x] Chose the NANOS idea and scope.
+- [x] Finished `brainstorming.md` and the first product spec.
+- [x] Made the Figma wireframes.
+- [x] Built the first click-wheel interface and color choices.
+- [x] Added the first build video.
 
-- [x] Pick the final app idea.
-- [x] Decide what is and is not part of the app.
-- [x] Finish brainstorming.md.
-- [x] Finish the product spec.
-- [x] Make the Figma wireframes.
-- [x] Create the Xcode project.
-- [x] Build the player body and display.
-- [x] Build the virtual click wheel.
-- [x] Make the wheel move through menus.
-- [x] Add Menu and center-button navigation.
-- [x] Add the basic Now Playing screen.
-- [x] Add color choices and save the selected color.
-- [x] Run the app in the iPhone simulator.
-- [x] Add the Unit 8 video link.
-- [ ] Push the final folder to GitHub.
+The first version proved that the wheel idea could work, but it still used placeholder songs and did not cover the final class rubric.
 
-### What I Have So Far
+### Unit 9 / Final Build — Course Requirements and Real Features
 
-The planning part is finished and the app has a working starting point. The interface runs in the simulator and the wheel can move through the current menus. The center button, Menu button, track buttons, volume display, and color choices also work.
+- [x] Rebuilt the main project with Swift, UIKit, and Storyboards.
+- [x] Added the root tab bar and navigation controllers.
+- [x] Added the real local `Track` model and Files import.
+- [x] Added `Codable` custom-data persistence in `UserDefaults`.
+- [x] Added local playback and a real Now Playing screen.
+- [x] Added metadata and artwork editing.
+- [x] Added the public API, `URLSession`, escaping closure, and JSON decoding.
+- [x] Added API result and detail screens with data passing.
+- [x] Added an app icon.
+- [ ] Run the final Xcode build and simulator test.
+- [ ] Record and add the final video.
 
-The songs are still placeholders. The app does not import or play real audio yet.
+## Build Videos
 
-### Problems I Had to Think About
+### Final / Unit 9 Video
 
-- Making the circular wheel feel normal on a touchscreen.
-- Fitting the screen and wheel on different iPhones.
-- Making the app feel familiar without copying Apple names or graphics.
-- Keeping the first milestone small instead of pretending the entire app is already finished.
+**Add the new final video link here after the simulator test and recording. Keep the older video below it.**
 
-### Sprint 2 — Unit 9
+### Unit 8 Video
 
-**Goal:** Import a real audio file, save it locally, and show it inside the Songs menu.
+[Watch the original Unit 8 build video on Google Drive](https://drive.google.com/file/d/1zc4b_Ftd0xQJTPOhs5NxzxqbXBjzEl8M/view?usp=sharing)
 
-- [ ] Add the Files picker.
-- [ ] Create the local NANOS folder.
-- [ ] Copy imported files into the app.
-- [ ] Create the real Track model.
-- [ ] Save title, artist, album, and artwork.
-- [ ] Display imported files under Songs.
-- [ ] Group them under Artists and Albums.
-- [ ] Test that everything stays after relaunching.
+The Unit 8 video is being kept to show the earlier milestone, as required.
 
-### Sprint 3 — Unit 10
+## Run the Project
 
-**Goal:** Play imported audio and finish the Now Playing experience.
+1. Open `NANOS.xcodeproj` in Xcode.
+2. Select an iPhone simulator.
+3. Press Command-B to build.
+4. Press Run.
+5. Use the Player tab for local files and the Discover tab for the required API feature.
 
-- [ ] Add real play and pause.
-- [ ] Add previous and next for imported tracks.
-- [ ] Add real progress and scrubbing.
-- [ ] Connect playback to the wheel.
-- [ ] Finish Now Playing.
-- [ ] Add haptics.
-- [ ] Test different screen sizes and audio formats.
-- [ ] Record the final video.
+## Current Status
 
-## Data I Plan to Store
-
-### Track
-
-| Property | Type | What it stores |
-| --- | --- | --- |
-| id | UUID | A unique ID for the song |
-| title | String | Song title shown in the app |
-| artist | String | Artist name shown in the app |
-| album | String | Album name shown in the app |
-| audioFileName | String | Name of the local audio file |
-| artworkFileName | String? | Name of the optional cover image |
-| duration | Double | Length of the song |
-| dateAdded | Date | When the file was imported |
-| isFavorite | Bool | Whether the song is favorited |
-
-### Playlist
-
-| Property | Type | What it stores |
-| --- | --- | --- |
-| id | UUID | A unique ID for the playlist |
-| name | String | Playlist name |
-| dateCreated | Date | When it was created |
-| trackIDs | [UUID] | Songs inside the playlist |
-
-### Appearance Settings
-
-| Property | Type | What it stores |
-| --- | --- | --- |
-| playerColor | String | The selected NANOS body color |
-| highlightColor | String | The selected menu highlight |
-| hapticsEnabled | Bool | Whether wheel haptics are on |
-| clickSoundEnabled | Bool | Whether the wheel sound is on |
-
-## Networking
-
-NANOS does not need networking. The music comes from files the user chooses. There are no accounts, streaming services, or backend servers.
-
-## Current Build Video
-
-[Watch the Unit 8 build video on Google Drive](https://drive.google.com/file/d/1zc4b_Ftd0xQJTPOhs5NxzxqbXBjzEl8M/view?usp=sharing)
-
-The video will show:
-
-1. NANOS opening in the simulator.
-2. Moving through the Main Menu with the wheel.
-3. Opening Music with the center button.
-4. Opening Now Playing.
-5. Using previous, next, and play/pause.
-6. Changing the volume with the wheel.
-7. Returning with Menu.
-8. Changing the player color in Appearance.
-
-## Notes
-
-- The current songs are placeholders used to show that the interface works.
-- Real importing and playback are planned for the next sprints.
-- NANOS is inspired by old click-wheel players, but it does not use the iPod name, Apple logo, or copied Apple artwork.
+The final rubric features are implemented in the source project. The remaining work is the Mac-only verification step: build it in Xcode, run the complete checklist, fix any issue Xcode reports, and record the final video.

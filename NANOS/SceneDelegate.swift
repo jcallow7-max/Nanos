@@ -1,0 +1,48 @@
+import UIKit
+
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+
+        guard let mainMenu = storyboard.instantiateViewController(
+            withIdentifier: "MainMenuViewController"
+        ) as? MainMenuViewController,
+        let discover = storyboard.instantiateViewController(
+            withIdentifier: "DiscoverViewController"
+        ) as? DiscoverViewController else {
+            fatalError("NANOS could not load its main Storyboard screens.")
+        }
+
+        let playerNavigation = UINavigationController(rootViewController: mainMenu)
+        playerNavigation.tabBarItem = UITabBarItem(
+            title: "Player",
+            image: UIImage(systemName: "music.note.list"),
+            selectedImage: UIImage(systemName: "music.note.list")
+        )
+
+        let discoverNavigation = UINavigationController(rootViewController: discover)
+        discoverNavigation.tabBarItem = UITabBarItem(
+            title: "Discover",
+            image: UIImage(systemName: "magnifyingglass"),
+            selectedImage: UIImage(systemName: "magnifyingglass")
+        )
+
+        let tabBarController = UITabBarController()
+        tabBarController.viewControllers = [playerNavigation, discoverNavigation]
+        tabBarController.selectedIndex = 0
+
+        let window = UIWindow(windowScene: windowScene)
+        window.backgroundColor = .systemBackground
+        window.rootViewController = tabBarController
+        window.makeKeyAndVisible()
+        self.window = window
+    }
+}
