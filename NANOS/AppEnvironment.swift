@@ -7,7 +7,7 @@ final class AppEnvironment {
 
     let library = MusicLibrary()
     let player = AudioPlayer()
-    let searchService: MusicSearching = ITunesService()
+    let searchService: MusicSearching = CatalogSearchService()
 
     private init() {}
 }

@@ -13,6 +13,8 @@
 - [x] Wireframe image and Figma link
 - [x] Original Unit 8 video kept in the README
 - [x] Four-minute presentation guide
+- [x] Timed final demo-day script
+- [x] Demo-day cheat sheet and quick technical answers
 - [x] Final Xcode testing checklist
 
 ## Final Technical Rubric
@@ -36,6 +38,10 @@
 - [x] Data passed between view controllers
 - [x] Custom Codable data saved in UserDefaults
 - [x] Saved data loaded and displayed
+- [x] Background audio mode and playback audio session
+- [x] Lock Screen metadata, artwork, seeking, and queue controls
+- [x] Embedded Songs browser controlled by the click wheel
+- [x] Codable playlist creation, membership, persistence, and playlist playback queues
 
 ## Still Required on Your Mac
 
@@ -43,6 +49,7 @@
 - [ ] Pick an iPhone simulator and press Command-B.
 - [ ] If Xcode reports an error, copy the complete first red error and send it here.
 - [ ] Run the app and complete `FINAL_TESTING_CHECKLIST.md`.
+- [ ] Test background audio and Lock Screen controls on the physical iPhone.
 - [ ] Record a new final video.
 - [ ] Upload the final video and add its link above the Unit 8 video in `README.md`.
 - [ ] Commit and push the final folder to GitHub.
@@ -55,12 +62,15 @@
 2. Click wheel changes the selected menu item.
 3. A local audio file is imported.
 4. The song appears in Songs.
-5. Now Playing controls real local audio.
-6. Song metadata or artwork can be edited.
-7. Appearance can change.
-8. Discover makes a public API search.
-9. An API result opens in Song Details.
-10. Relaunching keeps the local library.
+5. Songs scroll inside the nano display while the wheel stays visible.
+6. A playlist can be opened and played inside the nano display.
+7. Now Playing controls real local audio.
+8. Song metadata or artwork can be edited.
+9. Appearance can change.
+10. Existing Released Song opens a public API catalog search.
+11. A selected result links metadata and artwork to the local file.
+12. Relaunching keeps the local library and playlists.
+13. Locking the phone keeps audio playing and shows working Lock Screen controls.
 
 ## Build Command in Xcode
 

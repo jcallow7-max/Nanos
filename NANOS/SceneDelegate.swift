@@ -15,9 +15,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let mainMenu = storyboard.instantiateViewController(
             withIdentifier: "MainMenuViewController"
         ) as? MainMenuViewController,
-        let discover = storyboard.instantiateViewController(
-            withIdentifier: "DiscoverViewController"
-        ) as? DiscoverViewController else {
+        let library = storyboard.instantiateViewController(
+            withIdentifier: "LocalTracksViewController"
+        ) as? LocalTracksViewController else {
             fatalError("NANOS could not load its main Storyboard screens.")
         }
 
@@ -28,15 +28,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             selectedImage: UIImage(systemName: "music.note.list")
         )
 
-        let discoverNavigation = UINavigationController(rootViewController: discover)
-        discoverNavigation.tabBarItem = UITabBarItem(
-            title: "Discover",
-            image: UIImage(systemName: "magnifyingglass"),
-            selectedImage: UIImage(systemName: "magnifyingglass")
+        let libraryNavigation = UINavigationController(rootViewController: library)
+        libraryNavigation.tabBarItem = UITabBarItem(
+            title: "Library",
+            image: UIImage(systemName: "music.note.house"),
+            selectedImage: UIImage(systemName: "music.note.house.fill")
         )
 
         let tabBarController = UITabBarController()
-        tabBarController.viewControllers = [playerNavigation, discoverNavigation]
+        tabBarController.viewControllers = [playerNavigation, libraryNavigation]
         tabBarController.selectedIndex = 0
 
         let window = UIWindow(windowScene: windowScene)

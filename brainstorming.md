@@ -54,7 +54,7 @@ I picked NANOS because it was the idea I was most interested in and it still has
 
 The app will import, organize, and play local audio. It will not record, trim, mix, master, or edit the actual sound. It will not connect to a Spotify or Apple Music account.
 
-The final class rubric also requires a public API, so I added a separate Discover tab that searches public music metadata with the iTunes Search API. That tab does not stream music, access anybody's Apple Music library, or upload private demos. The main NANOS library still stays local.
+The final class rubric also requires a public API. NANOS searches both the iTunes Search API and MusicBrainz when an imported file is an existing released song. MusicBrainz gives underground and independent artists a better chance of appearing, and Cover Art Archive supplies artwork when it is available. The user can match the local file to a public result and copy over its title, artist, album, genre, and artwork. It does not stream music, access anybody's streaming library, or upload private demos. The audio still comes from the imported local file.
 
 ## Main Features
 

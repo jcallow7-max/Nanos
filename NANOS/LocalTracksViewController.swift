@@ -9,7 +9,7 @@ final class LocalTracksViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Songs"
+        title = "Library"
         tableView.dataSource = self
         tableView.delegate = self
         tableView.rowHeight = 62
@@ -49,17 +49,7 @@ final class LocalTracksViewController: UIViewController {
     }
 
     private func edit(_ track: Track) {
-        let controller = storyboard?.instantiateViewController(withIdentifier: "TrackEditorViewController")
-        guard let editor = controller as? TrackEditorViewController else { return }
-        editor.track = track
-        editor.onSave = { [weak self] updatedTrack in
-            self?.environment.library.update(updatedTrack)
-            self?.environment.player.refreshTrack(
-                updatedTrack,
-                queue: self?.environment.library.tracks ?? []
-            )
-        }
-        present(UINavigationController(rootViewController: editor), animated: true)
+        TrackSetupCoordinator.presentEditor(for: track, from: self)
     }
 
     private func toggleFavorite(_ track: Track) {
@@ -85,6 +75,61 @@ final class LocalTracksViewController: UIViewController {
         present(alert, animated: true)
     }
 
+    private func presentPlaylistOptions(for track: Track) {
+        let message = environment.library.playlists.isEmpty
+            ? "Create a playlist first."
+            : "Tap a playlist to add or remove this song."
+        let alert = UIAlertController(
+            title: track.title,
+            message: message,
+            preferredStyle: .actionSheet
+        )
+
+        for playlist in environment.library.playlists {
+            let isIncluded = environment.library.contains(track, in: playlist)
+            let actionTitle = isIncluded
+                ? "Remove from \(playlist.name)"
+                : "Add to \(playlist.name)"
+            alert.addAction(UIAlertAction(title: actionTitle, style: .default) { [weak self] _ in
+                self?.environment.library.toggle(track, in: playlist)
+            })
+        }
+
+        alert.addAction(UIAlertAction(title: "New Playlist…", style: .default) { [weak self] _ in
+            self?.presentNewPlaylistAlert(adding: track)
+        })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.popoverPresentationController?.sourceView = tableView
+        present(alert, animated: true)
+    }
+
+    private func presentNewPlaylistAlert(adding track: Track) {
+        let alert = UIAlertController(
+            title: "New Playlist",
+            message: "The song will be added after the playlist is created.",
+            preferredStyle: .alert
+        )
+        alert.addTextField { textField in
+            textField.placeholder = "Playlist Name"
+            textField.autocapitalizationType = .words
+            textField.returnKeyType = .done
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Create", style: .default) { [weak self, weak alert] _ in
+            guard let self else { return }
+            let name = alert?.textFields?.first?.text ?? ""
+            switch self.environment.library.createPlaylist(named: name) {
+            case .success(let playlist):
+                self.environment.library.add(track, to: playlist)
+            case .failure(let error):
+                DispatchQueue.main.async {
+                    self.showAlert(title: "Could Not Create Playlist", message: error.localizedDescription)
+                }
+            }
+        })
+        present(alert, animated: true)
+    }
+
     private func showAlert(title: String, message: String) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
@@ -104,7 +149,12 @@ extension LocalTracksViewController: UITableViewDataSource, UITableViewDelegate 
         let track = environment.library.tracks[indexPath.row]
         var configuration = cell.defaultContentConfiguration()
         configuration.text = track.title
-        configuration.secondaryText = "\(track.artist) • \(track.album)"
+        let details = [track.artist, track.album, track.genre]
+            .compactMap { value -> String? in
+                guard let value, !value.isEmpty else { return nil }
+                return value
+            }
+        configuration.secondaryText = details.joined(separator: " • ")
         configuration.image = track.artworkData.flatMap { UIImage(data: $0) }
             ?? UIImage(systemName: "music.note")
         configuration.imageProperties.maximumSize = CGSize(width: 42, height: 42)
@@ -118,12 +168,14 @@ extension LocalTracksViewController: UITableViewDataSource, UITableViewDelegate 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let selectedTrack = environment.library.tracks[indexPath.row]
-        guard let navigationController,
-              let mainMenu = navigationController.viewControllers.first as? MainMenuViewController else {
+        guard let tabBarController,
+              let playerNavigation = tabBarController.viewControllers?.first as? UINavigationController,
+              let mainMenu = playerNavigation.viewControllers.first as? MainMenuViewController else {
             return
         }
         mainMenu.showNowPlaying(track: selectedTrack)
-        navigationController.popToViewController(mainMenu, animated: true)
+        playerNavigation.popToRootViewController(animated: false)
+        tabBarController.selectedIndex = 0
     }
 
     func tableView(
@@ -148,6 +200,25 @@ extension LocalTracksViewController: UITableViewDataSource, UITableViewDelegate 
         favoriteAction.backgroundColor = .systemOrange
         return UISwipeActionsConfiguration(actions: [deleteAction, editAction, favoriteAction])
     }
+
+    func tableView(
+        _ tableView: UITableView,
+        leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        let track = environment.library.tracks[indexPath.row]
+        let playlistAction = UIContextualAction(
+            style: .normal,
+            title: "Playlists"
+        ) { [weak self] _, _, done in
+            self?.presentPlaylistOptions(for: track)
+            done(true)
+        }
+        playlistAction.backgroundColor = .systemIndigo
+        playlistAction.image = UIImage(systemName: "music.note.house")
+        let configuration = UISwipeActionsConfiguration(actions: [playlistAction])
+        configuration.performsFirstActionWithFullSwipe = false
+        return configuration
+    }
 }
 
 extension LocalTracksViewController: UIDocumentPickerDelegate {
@@ -155,7 +226,7 @@ extension LocalTracksViewController: UIDocumentPickerDelegate {
         guard let url = urls.first else { return }
         switch environment.library.importAudio(from: url) {
         case .success(let track):
-            showAlert(title: "Song Imported", message: "\(track.title) is now in your library.")
+            TrackSetupCoordinator.presentChoice(for: track, from: self)
         case .failure(let error):
             showAlert(title: "Could Not Import", message: error.localizedDescription)
         }

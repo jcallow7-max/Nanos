@@ -3,11 +3,13 @@ import Foundation
 
 final class MusicLibrary {
     private(set) var tracks: [Track] = []
+    private(set) var playlists: [Playlist] = []
     var onChange: (() -> Void)?
 
     private let fileManager = FileManager.default
     private let defaults: UserDefaults
     private let storageKey = "nanos.savedTracks"
+    private let playlistStorageKey = "nanos.savedPlaylists"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -29,6 +31,92 @@ final class MusicLibrary {
 
     func tracks(forAlbum album: String) -> [Track] {
         tracks.filter { $0.album == album }
+    }
+
+    func playlist(withID id: UUID) -> Playlist? {
+        playlists.first { $0.id == id }
+    }
+
+    func tracks(in playlist: Playlist) -> [Track] {
+        let tracksByID = Dictionary(uniqueKeysWithValues: tracks.map { ($0.id, $0) })
+        return playlist.trackIDs.compactMap { tracksByID[$0] }
+    }
+
+    func contains(_ track: Track, in playlist: Playlist) -> Bool {
+        playlist.trackIDs.contains(track.id)
+    }
+
+    @discardableResult
+    func createPlaylist(named name: String) -> Result<Playlist, Error> {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else {
+            return .failure(PlaylistError.emptyName)
+        }
+        guard !playlists.contains(where: {
+            $0.name.localizedCaseInsensitiveCompare(cleanName) == .orderedSame
+        }) else {
+            return .failure(PlaylistError.duplicateName)
+        }
+
+        let playlist = Playlist(name: cleanName)
+        playlists.append(playlist)
+        sortPlaylists()
+        save()
+        onChange?()
+        return .success(playlist)
+    }
+
+    @discardableResult
+    func rename(_ playlist: Playlist, to name: String) -> Result<Playlist, Error> {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else {
+            return .failure(PlaylistError.emptyName)
+        }
+        guard !playlists.contains(where: {
+            $0.id != playlist.id
+                && $0.name.localizedCaseInsensitiveCompare(cleanName) == .orderedSame
+        }) else {
+            return .failure(PlaylistError.duplicateName)
+        }
+        guard let index = playlists.firstIndex(where: { $0.id == playlist.id }) else {
+            return .failure(PlaylistError.notFound)
+        }
+
+        playlists[index].name = cleanName
+        let updatedPlaylist = playlists[index]
+        sortPlaylists()
+        save()
+        onChange?()
+        return .success(updatedPlaylist)
+    }
+
+    func delete(_ playlist: Playlist) {
+        playlists.removeAll { $0.id == playlist.id }
+        save()
+        onChange?()
+    }
+
+    func add(_ track: Track, to playlist: Playlist) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlist.id }),
+              !playlists[index].trackIDs.contains(track.id) else { return }
+        playlists[index].trackIDs.append(track.id)
+        save()
+        onChange?()
+    }
+
+    func remove(_ track: Track, from playlist: Playlist) {
+        guard let index = playlists.firstIndex(where: { $0.id == playlist.id }) else { return }
+        playlists[index].trackIDs.removeAll { $0 == track.id }
+        save()
+        onChange?()
+    }
+
+    func toggle(_ track: Track, in playlist: Playlist) {
+        if contains(track, in: playlist) {
+            remove(track, from: playlist)
+        } else {
+            add(track, to: playlist)
+        }
     }
 
     func audioURL(for track: Track) -> URL {
@@ -91,6 +179,9 @@ final class MusicLibrary {
                 try fileManager.removeItem(at: url)
             }
             tracks.removeAll { $0.id == track.id }
+            for index in playlists.indices {
+                playlists[index].trackIDs.removeAll { $0 == track.id }
+            }
             save()
             onChange?()
             return .success(())
@@ -113,12 +204,26 @@ final class MusicLibrary {
     }
 
     private func load() {
-        guard let data = defaults.data(forKey: storageKey) else { return }
-        do {
-            tracks = try JSONDecoder().decode([Track].self, from: data)
-            sortTracks()
-        } catch {
-            tracks = []
+        if let data = defaults.data(forKey: storageKey) {
+            do {
+                tracks = try JSONDecoder().decode([Track].self, from: data)
+                sortTracks()
+            } catch {
+                tracks = []
+            }
+        }
+
+        if let data = defaults.data(forKey: playlistStorageKey) {
+            do {
+                playlists = try JSONDecoder().decode([Playlist].self, from: data)
+                let validTrackIDs = Set(tracks.map(\.id))
+                for index in playlists.indices {
+                    playlists[index].trackIDs.removeAll { !validTrackIDs.contains($0) }
+                }
+                sortPlaylists()
+            } catch {
+                playlists = []
+            }
         }
     }
 
@@ -129,10 +234,21 @@ final class MusicLibrary {
         } catch {
             assertionFailure("Could not encode the NANOS music library: \(error)")
         }
+
+        do {
+            let data = try JSONEncoder().encode(playlists)
+            defaults.set(data, forKey: playlistStorageKey)
+        } catch {
+            assertionFailure("Could not encode the NANOS playlists: \(error)")
+        }
     }
 
     private func sortTracks() {
         tracks.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+    }
+
+    private func sortPlaylists() {
+        playlists.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 }
 
@@ -141,5 +257,22 @@ enum LibraryError: LocalizedError {
 
     var errorDescription: String? {
         "Choose an MP3, M4A, WAV, AAC, AIFF, or CAF audio file."
+    }
+}
+
+enum PlaylistError: LocalizedError {
+    case emptyName
+    case duplicateName
+    case notFound
+
+    var errorDescription: String? {
+        switch self {
+        case .emptyName:
+            return "Enter a playlist name."
+        case .duplicateName:
+            return "A playlist with that name already exists."
+        case .notFound:
+            return "That playlist could not be found."
+        }
     }
 }

@@ -15,15 +15,20 @@ final class MainMenuViewController: UIViewController {
     @IBOutlet private weak var nowPlayingProgressView: UIProgressView!
     @IBOutlet private weak var nowPlayingElapsedLabel: UILabel!
     @IBOutlet private weak var nowPlayingRemainingLabel: UILabel!
+    @IBOutlet private weak var nowPlayingVolumeSlider: UISlider!
     @IBOutlet private weak var nowPlayingHintLabel: UILabel!
 
     private let environment = AppEnvironment.shared
     private var selectedIndex = 0
+    private var mainMenuSelectedIndex = 0
+    private var playlistListSelectedIndex = 0
     private var displayMode: PlayerDisplayMode = .menu
+    private var returnModeAfterNowPlaying: PlayerDisplayMode = .menu
     private var pendingTrack: Track?
 
     private let menuItems: [MainMenuItem] = [
         MainMenuItem(title: "Songs", iconName: "music.note.list", action: .songs),
+        MainMenuItem(title: "Playlists", iconName: "music.note.house", action: .playlists),
         MainMenuItem(title: "Now Playing", iconName: "play.circle", action: .nowPlaying),
         MainMenuItem(title: "Import Song", iconName: "square.and.arrow.down", action: .importSong),
         MainMenuItem(title: "Appearance", iconName: "paintpalette", action: .appearance),
@@ -43,6 +48,16 @@ final class MainMenuViewController: UIViewController {
         nowPlayingArtworkView.layer.cornerRadius = 8
         nowPlayingArtworkView.clipsToBounds = true
         nowPlayingContainer.isHidden = true
+        nowPlayingVolumeSlider.minimumValue = 0
+        nowPlayingVolumeSlider.maximumValue = 1
+        nowPlayingVolumeSlider.isContinuous = true
+        nowPlayingVolumeSlider.minimumValueImage = UIImage(systemName: "speaker.fill")
+        nowPlayingVolumeSlider.maximumValueImage = UIImage(systemName: "speaker.wave.3.fill")
+        nowPlayingVolumeSlider.addTarget(
+            self,
+            action: #selector(volumeSliderChanged(_:)),
+            for: .valueChanged
+        )
 
         wheelView.onRotate = { [weak self] direction in
             self?.handleWheelRotation(direction)
@@ -74,7 +89,7 @@ final class MainMenuViewController: UIViewController {
 
         environment.library.onChange = { [weak self] in
             DispatchQueue.main.async {
-                self?.updateSongCount()
+                self?.refreshCurrentDisplay()
             }
         }
         environment.player.onUpdate = { [weak self] in
@@ -99,11 +114,7 @@ final class MainMenuViewController: UIViewController {
         }
 
         applyTheme()
-        if displayMode == .nowPlaying {
-            renderNowPlayingMode()
-        } else {
-            renderMenuMode()
-        }
+        refreshCurrentDisplay()
         updatePlaybackState()
     }
 
@@ -118,6 +129,7 @@ final class MainMenuViewController: UIViewController {
         if let track {
             pendingTrack = track
         }
+        returnModeAfterNowPlaying = .menu
         displayMode = .nowPlaying
         if isViewLoaded {
             renderNowPlayingMode()
@@ -126,11 +138,68 @@ final class MainMenuViewController: UIViewController {
 
     private func renderMenuMode() {
         displayMode = .menu
+        selectedIndex = mainMenuSelectedIndex
         headerLabel.text = "NANOS"
         nowPlayingContainer.isHidden = true
         menuTableView.isHidden = false
         menuTableView.reloadData()
-        updateSongCount()
+        updateHeaderStatus()
+        highlightSelectedRow(scroll: false)
+    }
+
+    private func renderSongsMode(resetSelection: Bool = true) {
+        displayMode = .songs
+        if resetSelection { selectedIndex = 0 }
+        headerLabel.text = "Songs"
+        nowPlayingContainer.isHidden = true
+        menuTableView.isHidden = false
+        menuTableView.reloadData()
+        updateHeaderStatus()
+        clampSelection()
+        highlightSelectedRow(scroll: false)
+    }
+
+    private func renderPlaylistsMode(resetSelection: Bool = true) {
+        displayMode = .playlists
+        if resetSelection { selectedIndex = 0 }
+        headerLabel.text = "Playlists"
+        nowPlayingContainer.isHidden = true
+        menuTableView.isHidden = false
+        menuTableView.reloadData()
+        updateHeaderStatus()
+        clampSelection()
+        highlightSelectedRow(scroll: false)
+    }
+
+    private func renderPlaylistSongsMode(playlistID: UUID, resetSelection: Bool = true) {
+        guard let playlist = environment.library.playlist(withID: playlistID) else {
+            renderPlaylistsMode()
+            return
+        }
+        displayMode = .playlistSongs(playlistID)
+        if resetSelection { selectedIndex = 0 }
+        headerLabel.text = playlist.name
+        nowPlayingContainer.isHidden = true
+        menuTableView.isHidden = false
+        menuTableView.reloadData()
+        updateHeaderStatus()
+        clampSelection()
+        highlightSelectedRow(scroll: false)
+    }
+
+    private func renderPlaylistEditorMode(playlistID: UUID, resetSelection: Bool = true) {
+        guard environment.library.playlist(withID: playlistID) != nil else {
+            renderPlaylistsMode()
+            return
+        }
+        displayMode = .playlistEditor(playlistID)
+        if resetSelection { selectedIndex = 0 }
+        headerLabel.text = "Add / Remove"
+        nowPlayingContainer.isHidden = true
+        menuTableView.isHidden = false
+        menuTableView.reloadData()
+        updateHeaderStatus()
+        clampSelection()
         highlightSelectedRow(scroll: false)
     }
 
@@ -142,10 +211,44 @@ final class MainMenuViewController: UIViewController {
         updateNowPlayingDisplay()
     }
 
-    private func updateSongCount() {
-        guard displayMode == .menu else { return }
-        let count = environment.library.tracks.count
-        songCountLabel.text = count == 1 ? "1 song" : "\(count) songs"
+    private func refreshCurrentDisplay() {
+        guard isViewLoaded else { return }
+        switch displayMode {
+        case .menu:
+            renderMenuMode()
+        case .songs:
+            renderSongsMode(resetSelection: false)
+        case .playlists:
+            renderPlaylistsMode(resetSelection: false)
+        case .playlistSongs(let playlistID):
+            renderPlaylistSongsMode(playlistID: playlistID, resetSelection: false)
+        case .playlistEditor(let playlistID):
+            renderPlaylistEditorMode(playlistID: playlistID, resetSelection: false)
+        case .nowPlaying:
+            renderNowPlayingMode()
+        }
+    }
+
+    private func updateHeaderStatus() {
+        switch displayMode {
+        case .menu, .songs:
+            songCountLabel.text = countText(environment.library.tracks.count, singular: "song")
+        case .playlists:
+            songCountLabel.text = countText(environment.library.playlists.count, singular: "playlist")
+        case .playlistSongs(let playlistID):
+            let count = environment.library.playlist(withID: playlistID)
+                .map { environment.library.tracks(in: $0).count } ?? 0
+            songCountLabel.text = countText(count, singular: "song")
+        case .playlistEditor(let playlistID):
+            let count = environment.library.playlist(withID: playlistID)?.trackIDs.count ?? 0
+            songCountLabel.text = "\(count) selected"
+        case .nowPlaying:
+            break
+        }
+    }
+
+    private func countText(_ count: Int, singular: String) -> String {
+        count == 1 ? "1 \(singular)" : "\(count) \(singular)s"
     }
 
     private func updatePlaybackState() {
@@ -158,7 +261,16 @@ final class MainMenuViewController: UIViewController {
         let track = environment.player.currentTrack ?? pendingTrack
         nowPlayingTitleLabel.text = track?.title ?? "Nothing Playing"
         nowPlayingArtistLabel.text = track?.artist ?? "Choose a song from Songs"
-        nowPlayingAlbumLabel.text = track?.album ?? ""
+        if let track {
+            let details = [track.album, track.genre]
+                .compactMap { value -> String? in
+                    guard let value, !value.isEmpty else { return nil }
+                    return value
+                }
+            nowPlayingAlbumLabel.text = details.joined(separator: " • ")
+        } else {
+            nowPlayingAlbumLabel.text = ""
+        }
 
         if let artworkData = track?.artworkData,
            let artwork = UIImage(data: artworkData) {
@@ -180,6 +292,9 @@ final class MainMenuViewController: UIViewController {
         nowPlayingProgressView.progressTintColor = NanosTheme.saved.highlightColor
         nowPlayingElapsedLabel.text = formatTime(environment.player.elapsed)
         nowPlayingRemainingLabel.text = "-\(formatTime(max(duration - environment.player.elapsed, 0)))"
+        nowPlayingVolumeSlider.setValue(Float(environment.player.volume), animated: false)
+        nowPlayingVolumeSlider.minimumTrackTintColor = NanosTheme.saved.highlightColor
+        nowPlayingVolumeSlider.tintColor = NanosTheme.saved.highlightColor
 
         if track == nil {
             nowPlayingHintLabel.text = "MENU: Back"
@@ -188,7 +303,13 @@ final class MainMenuViewController: UIViewController {
         } else {
             nowPlayingHintLabel.text = "Paused • Wheel controls volume"
         }
-        songCountLabel.text = "VOL \(Int(environment.player.volume * 100))%"
+        let volumePercent = Int((environment.player.volume * 100).rounded())
+        songCountLabel.text = "VOL \(volumePercent)%"
+    }
+
+    @objc private func volumeSliderChanged(_ slider: UISlider) {
+        environment.player.volume = Double(slider.value)
+        updateNowPlayingDisplay()
     }
 
     private func formatTime(_ seconds: Double) -> String {
@@ -205,15 +326,17 @@ final class MainMenuViewController: UIViewController {
         tabBarController?.tabBar.tintColor = theme.highlightColor
         menuTableView.tintColor = theme.highlightColor
         nowPlayingProgressView.progressTintColor = theme.highlightColor
+        nowPlayingVolumeSlider.minimumTrackTintColor = theme.highlightColor
+        nowPlayingVolumeSlider.tintColor = theme.highlightColor
         menuTableView.reloadData()
-        if displayMode == .menu {
+        if displayMode != .nowPlaying {
             highlightSelectedRow(scroll: false)
         }
     }
 
     private func handleWheelRotation(_ direction: Int) {
         switch displayMode {
-        case .menu:
+        case .menu, .songs, .playlists, .playlistSongs(_), .playlistEditor(_):
             moveSelection(by: direction)
         case .nowPlaying:
             environment.player.adjustVolume(by: Double(direction) * 0.05)
@@ -225,26 +348,58 @@ final class MainMenuViewController: UIViewController {
         switch displayMode {
         case .menu:
             activateSelection()
+        case .songs:
+            playSelectedSong(at: selectedIndex, from: environment.library.tracks)
+        case .playlists:
+            activatePlaylistSelection()
+        case .playlistSongs(let playlistID):
+            guard let playlist = environment.library.playlist(withID: playlistID) else { return }
+            if selectedIndex == 0 {
+                renderPlaylistEditorMode(playlistID: playlistID)
+            } else {
+                playSelectedSong(
+                    at: selectedIndex - 1,
+                    from: environment.library.tracks(in: playlist)
+                )
+            }
+        case .playlistEditor(let playlistID):
+            toggleSelectedSong(in: playlistID)
         case .nowPlaying:
             environment.player.togglePlayPause()
         }
     }
 
     private func handleMenuButton() {
-        if displayMode == .nowPlaying {
+        switch displayMode {
+        case .playlistSongs(_):
+            selectedIndex = playlistListSelectedIndex
+            renderPlaylistsMode(resetSelection: false)
+        case .playlistEditor(let playlistID):
+            renderPlaylistSongsMode(playlistID: playlistID)
+        case .songs, .playlists:
             renderMenuMode()
-        } else {
+        case .nowPlaying:
+            displayMode = returnModeAfterNowPlaying
+            refreshCurrentDisplay()
+        case .menu:
             navigationController?.popViewController(animated: true)
         }
     }
 
     private func moveSelection(by direction: Int) {
-        guard !menuItems.isEmpty else { return }
-        selectedIndex = (selectedIndex + direction + menuItems.count) % menuItems.count
+        let count = currentRowCount
+        guard count > 0 else { return }
+        selectedIndex = (selectedIndex + direction + count) % count
+        if displayMode == .menu {
+            mainMenuSelectedIndex = selectedIndex
+        } else if displayMode == .playlists {
+            playlistListSelectedIndex = selectedIndex
+        }
         highlightSelectedRow(scroll: true)
     }
 
     private func highlightSelectedRow(scroll: Bool) {
+        guard currentRowCount > 0 else { return }
         let indexPath = IndexPath(row: selectedIndex, section: 0)
         menuTableView.selectRow(
             at: indexPath,
@@ -255,17 +410,76 @@ final class MainMenuViewController: UIViewController {
 
     private func activateSelection() {
         guard menuItems.indices.contains(selectedIndex) else { return }
+        mainMenuSelectedIndex = selectedIndex
         perform(menuItems[selectedIndex].action)
+    }
+
+    private func activatePlaylistSelection() {
+        if selectedIndex == 0 {
+            presentNewPlaylistAlert()
+            return
+        }
+        let playlistIndex = selectedIndex - 1
+        guard environment.library.playlists.indices.contains(playlistIndex) else { return }
+        playlistListSelectedIndex = selectedIndex
+        renderPlaylistSongsMode(playlistID: environment.library.playlists[playlistIndex].id)
+    }
+
+    private func playSelectedSong(at index: Int, from tracks: [Track]) {
+        guard tracks.indices.contains(index) else { return }
+        let track = tracks[index]
+        returnModeAfterNowPlaying = displayMode
+        environment.player.play(
+            track,
+            in: tracks,
+            urlProvider: environment.library.audioURL(for:)
+        )
+        pendingTrack = nil
+        renderNowPlayingMode()
+    }
+
+    private func toggleSelectedSong(in playlistID: UUID) {
+        guard let playlist = environment.library.playlist(withID: playlistID),
+              environment.library.tracks.indices.contains(selectedIndex) else { return }
+        let track = environment.library.tracks[selectedIndex]
+        environment.library.toggle(track, in: playlist)
+        updateHeaderStatus()
+        menuTableView.reloadRows(
+            at: [IndexPath(row: selectedIndex, section: 0)],
+            with: .none
+        )
+        highlightSelectedRow(scroll: false)
+    }
+
+    private var currentRowCount: Int {
+        switch displayMode {
+        case .menu:
+            return menuItems.count
+        case .songs:
+            return max(environment.library.tracks.count, 1)
+        case .playlists:
+            return environment.library.playlists.count + 1
+        case .playlistSongs(let playlistID):
+            guard let playlist = environment.library.playlist(withID: playlistID) else { return 0 }
+            return environment.library.tracks(in: playlist).count + 1
+        case .playlistEditor(_):
+            return max(environment.library.tracks.count, 1)
+        case .nowPlaying:
+            return 0
+        }
+    }
+
+    private func clampSelection() {
+        let count = currentRowCount
+        selectedIndex = count > 0 ? min(max(selectedIndex, 0), count - 1) : 0
     }
 
     private func perform(_ action: MainMenuAction) {
         switch action {
         case .songs:
-            let controller = storyboard?.instantiateViewController(
-                withIdentifier: "LocalTracksViewController"
-            )
-            guard let tracksController = controller as? LocalTracksViewController else { return }
-            navigationController?.pushViewController(tracksController, animated: true)
+            renderSongsMode()
+        case .playlists:
+            renderPlaylistsMode()
         case .nowPlaying:
             showNowPlaying()
         case .importSong:
@@ -278,6 +492,77 @@ final class MainMenuViewController: UIViewController {
                 message: "NANOS is a local music-file player inspired by classic click-wheel players. It does not connect to a streaming account."
             )
         }
+    }
+
+    private func presentNewPlaylistAlert() {
+        let alert = UIAlertController(
+            title: "New Playlist",
+            message: "Name the playlist.",
+            preferredStyle: .alert
+        )
+        alert.addTextField { textField in
+            textField.placeholder = "Playlist Name"
+            textField.autocapitalizationType = .words
+            textField.returnKeyType = .done
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Create", style: .default) { [weak self, weak alert] _ in
+            guard let self else { return }
+            let name = alert?.textFields?.first?.text ?? ""
+            switch self.environment.library.createPlaylist(named: name) {
+            case .success(let playlist):
+                self.renderPlaylistsMode(resetSelection: false)
+                if let index = self.environment.library.playlists.firstIndex(where: {
+                    $0.id == playlist.id
+                }) {
+                    self.selectedIndex = index + 1
+                    self.playlistListSelectedIndex = self.selectedIndex
+                    self.highlightSelectedRow(scroll: true)
+                }
+            case .failure(let error):
+                DispatchQueue.main.async {
+                    self.showAlert(title: "Could Not Create Playlist", message: error.localizedDescription)
+                }
+            }
+        })
+        present(alert, animated: true)
+    }
+
+    private func presentRenamePlaylistAlert(_ playlist: Playlist) {
+        let alert = UIAlertController(
+            title: "Rename Playlist",
+            message: nil,
+            preferredStyle: .alert
+        )
+        alert.addTextField { textField in
+            textField.text = playlist.name
+            textField.autocapitalizationType = .words
+            textField.returnKeyType = .done
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self, weak alert] _ in
+            guard let self else { return }
+            let name = alert?.textFields?.first?.text ?? ""
+            if case .failure(let error) = self.environment.library.rename(playlist, to: name) {
+                DispatchQueue.main.async {
+                    self.showAlert(title: "Could Not Rename Playlist", message: error.localizedDescription)
+                }
+            }
+        })
+        present(alert, animated: true)
+    }
+
+    private func confirmDeletePlaylist(_ playlist: Playlist) {
+        let alert = UIAlertController(
+            title: "Delete \(playlist.name)?",
+            message: "The songs stay in your NANOS library.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+            self?.environment.library.delete(playlist)
+        })
+        present(alert, animated: true)
     }
 
     private func presentImporter() {
@@ -313,20 +598,88 @@ final class MainMenuViewController: UIViewController {
 
 extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        menuItems.count
+        currentRowCount
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let identifier = "MainMenuCell"
         let cell = tableView.dequeueReusableCell(withIdentifier: identifier)
             ?? UITableViewCell(style: .default, reuseIdentifier: identifier)
-        let item = menuItems[indexPath.row]
         var configuration = cell.defaultContentConfiguration()
-        configuration.text = item.title
-        configuration.image = UIImage(systemName: item.iconName)
+        cell.selectionStyle = .default
+        cell.accessoryType = .none
+
+        switch displayMode {
+        case .menu:
+            let item = menuItems[indexPath.row]
+            configuration.text = item.title
+            configuration.image = UIImage(systemName: item.iconName)
+            cell.accessoryType = item.action.showsDisclosure ? .disclosureIndicator : .none
+
+        case .songs:
+            let tracks = environment.library.tracks
+            if tracks.indices.contains(indexPath.row) {
+                configure(configuration: &configuration, for: tracks[indexPath.row])
+                cell.accessoryType = .disclosureIndicator
+            } else {
+                configuration.text = "No Songs Yet"
+                configuration.secondaryText = "Use Import Song from the main menu"
+                configuration.image = UIImage(systemName: "music.note")
+                cell.selectionStyle = .none
+            }
+
+        case .playlists:
+            if indexPath.row == 0 {
+                configuration.text = "New Playlist"
+                configuration.secondaryText = "Create a list for your files"
+                configuration.image = UIImage(systemName: "plus.circle")
+            } else {
+                let playlist = environment.library.playlists[indexPath.row - 1]
+                let count = environment.library.tracks(in: playlist).count
+                configuration.text = playlist.name
+                configuration.secondaryText = countText(count, singular: "song")
+                configuration.image = UIImage(systemName: "music.note.house")
+                cell.accessoryType = .disclosureIndicator
+            }
+
+        case .playlistSongs(let playlistID):
+            if indexPath.row == 0 {
+                configuration.text = "Add / Remove Songs"
+                configuration.secondaryText = "Use the wheel and center button"
+                configuration.image = UIImage(systemName: "text.badge.plus")
+                cell.accessoryType = .disclosureIndicator
+            } else {
+                let tracks = environment.library.playlist(withID: playlistID)
+                    .map { environment.library.tracks(in: $0) } ?? []
+                let trackIndex = indexPath.row - 1
+                if tracks.indices.contains(trackIndex) {
+                    configure(configuration: &configuration, for: tracks[trackIndex])
+                    cell.accessoryType = .disclosureIndicator
+                }
+            }
+
+        case .playlistEditor(let playlistID):
+            let tracks = environment.library.tracks
+            if tracks.indices.contains(indexPath.row),
+               let playlist = environment.library.playlist(withID: playlistID) {
+                let track = tracks[indexPath.row]
+                configure(configuration: &configuration, for: track)
+                cell.accessoryType = environment.library.contains(track, in: playlist)
+                    ? .checkmark
+                    : .none
+            } else {
+                configuration.text = "No Songs Yet"
+                configuration.secondaryText = "Import a song first"
+                configuration.image = UIImage(systemName: "music.note")
+                cell.selectionStyle = .none
+            }
+
+        case .nowPlaying:
+            break
+        }
+
         configuration.imageProperties.tintColor = NanosTheme.saved.highlightColor
         cell.contentConfiguration = configuration
-        cell.accessoryType = item.action.showsDisclosure ? .disclosureIndicator : .none
 
         let selectedBackground = UIView()
         selectedBackground.backgroundColor = NanosTheme.saved.highlightColor.withAlphaComponent(0.22)
@@ -336,7 +689,73 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         selectedIndex = indexPath.row
-        activateSelection()
+        if displayMode == .menu {
+            mainMenuSelectedIndex = selectedIndex
+        } else if displayMode == .playlists {
+            playlistListSelectedIndex = selectedIndex
+        }
+        handleCenterButton()
+    }
+
+    func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        switch displayMode {
+        case .playlists where indexPath.row > 0:
+            let playlistIndex = indexPath.row - 1
+            guard environment.library.playlists.indices.contains(playlistIndex) else { return nil }
+            let playlist = environment.library.playlists[playlistIndex]
+
+            let deleteAction = UIContextualAction(
+                style: .destructive,
+                title: "Delete"
+            ) { [weak self] _, _, done in
+                self?.confirmDeletePlaylist(playlist)
+                done(true)
+            }
+            let renameAction = UIContextualAction(
+                style: .normal,
+                title: "Rename"
+            ) { [weak self] _, _, done in
+                self?.presentRenamePlaylistAlert(playlist)
+                done(true)
+            }
+            renameAction.backgroundColor = NanosTheme.saved.highlightColor
+            return UISwipeActionsConfiguration(actions: [deleteAction, renameAction])
+
+        case .playlistSongs(let playlistID) where indexPath.row > 0:
+            guard let playlist = environment.library.playlist(withID: playlistID) else { return nil }
+            let tracks = environment.library.tracks(in: playlist)
+            let trackIndex = indexPath.row - 1
+            guard tracks.indices.contains(trackIndex) else { return nil }
+            let track = tracks[trackIndex]
+            let removeAction = UIContextualAction(
+                style: .destructive,
+                title: "Remove"
+            ) { [weak self] _, _, done in
+                self?.environment.library.remove(track, from: playlist)
+                done(true)
+            }
+            return UISwipeActionsConfiguration(actions: [removeAction])
+
+        default:
+            return nil
+        }
+    }
+
+    private func configure(
+        configuration: inout UIListContentConfiguration,
+        for track: Track
+    ) {
+        configuration.text = track.title
+        let details = [track.artist, track.album]
+            .filter { !$0.isEmpty }
+        configuration.secondaryText = details.joined(separator: " • ")
+        configuration.image = track.artworkData.flatMap { UIImage(data: $0) }
+            ?? UIImage(systemName: "music.note")
+        configuration.imageProperties.maximumSize = CGSize(width: 36, height: 36)
+        configuration.imageProperties.cornerRadius = 5
     }
 }
 
@@ -345,7 +764,7 @@ extension MainMenuViewController: UIDocumentPickerDelegate {
         guard let url = urls.first else { return }
         switch environment.library.importAudio(from: url) {
         case .success(let track):
-            showAlert(title: "Song Imported", message: "\(track.title) is saved in NANOS.")
+            TrackSetupCoordinator.presentChoice(for: track, from: self)
         case .failure(let error):
             showAlert(title: "Could Not Import", message: error.localizedDescription)
         }
@@ -360,6 +779,7 @@ private struct MainMenuItem {
 
 private enum MainMenuAction {
     case songs
+    case playlists
     case nowPlaying
     case importSong
     case appearance
@@ -367,7 +787,7 @@ private enum MainMenuAction {
 
     var showsDisclosure: Bool {
         switch self {
-        case .songs, .nowPlaying:
+        case .songs, .playlists, .nowPlaying:
             return true
         case .importSong, .appearance, .about:
             return false
@@ -377,5 +797,9 @@ private enum MainMenuAction {
 
 private enum PlayerDisplayMode: Equatable {
     case menu
+    case songs
+    case playlists
+    case playlistSongs(UUID)
+    case playlistEditor(UUID)
     case nowPlaying
 }

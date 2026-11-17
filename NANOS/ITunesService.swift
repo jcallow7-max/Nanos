@@ -5,6 +5,13 @@ struct ITunesSearchResponse: Codable {
     let results: [RemoteSong]
 }
 
+enum CatalogSource: String, Codable {
+    case iTunes = "iTunes"
+    case musicBrainz = "MusicBrainz"
+
+    var displayName: String { rawValue }
+}
+
 struct RemoteSong: Codable {
     let trackId: Int?
     let trackName: String
@@ -13,6 +20,59 @@ struct RemoteSong: Codable {
     let primaryGenreName: String?
     let artworkUrl100: URL?
     let previewUrl: URL?
+    let trackViewUrl: URL?
+    let releaseDate: String?
+    let source: CatalogSource?
+    let catalogIdentifier: String?
+    let directArtworkURL: URL?
+
+    init(
+        trackId: Int? = nil,
+        trackName: String,
+        artistName: String,
+        collectionName: String? = nil,
+        primaryGenreName: String? = nil,
+        artworkUrl100: URL? = nil,
+        previewUrl: URL? = nil,
+        trackViewUrl: URL? = nil,
+        releaseDate: String? = nil,
+        source: CatalogSource? = nil,
+        catalogIdentifier: String? = nil,
+        directArtworkURL: URL? = nil
+    ) {
+        self.trackId = trackId
+        self.trackName = trackName
+        self.artistName = artistName
+        self.collectionName = collectionName
+        self.primaryGenreName = primaryGenreName
+        self.artworkUrl100 = artworkUrl100
+        self.previewUrl = previewUrl
+        self.trackViewUrl = trackViewUrl
+        self.releaseDate = releaseDate
+        self.source = source
+        self.catalogIdentifier = catalogIdentifier
+        self.directArtworkURL = directArtworkURL
+    }
+
+    var catalogSource: CatalogSource {
+        source ?? .iTunes
+    }
+
+    var resolvedCatalogIdentifier: String? {
+        catalogIdentifier ?? trackId.map { String($0) }
+    }
+
+    var largeArtworkURL: URL? {
+        if let directArtworkURL {
+            return directArtworkURL
+        }
+        guard let artworkUrl100 else { return nil }
+        let upgraded = artworkUrl100.absoluteString.replacingOccurrences(
+            of: "100x100",
+            with: "600x600"
+        )
+        return URL(string: upgraded)
+    }
 }
 
 enum MusicSearchError: LocalizedError {

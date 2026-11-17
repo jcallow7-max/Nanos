@@ -8,17 +8,43 @@ final class DiscoverViewController: UIViewController {
 
     private let searchService: MusicSearching = AppEnvironment.shared.searchService
     private var songs: [RemoteSong] = []
+    private var activeSearchID = UUID()
+
+    var trackToLink: Track?
+    var onLinkComplete: ((Track) -> Void)?
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Discover"
-        navigationController?.tabBarItem.image = UIImage(systemName: "magnifyingglass")
+        title = "Catalog Match"
         searchBar.delegate = self
         tableView.dataSource = self
         tableView.delegate = self
         tableView.rowHeight = 64
-        searchBar.text = "indie"
-        performSearch(term: "indie")
+        searchBar.placeholder = "Search song or artist"
+        navigationItem.leftBarButtonItem = UIBarButtonItem(
+            barButtonSystemItem: .cancel,
+            target: self,
+            action: #selector(cancel)
+        )
+
+        let initialTerm = suggestedSearchTerm
+        searchBar.text = initialTerm
+        statusLabel.text = "Search for the official song information."
+        if !initialTerm.isEmpty {
+            performSearch(term: initialTerm)
+        }
+    }
+
+    private var suggestedSearchTerm: String {
+        guard let trackToLink else { return "" }
+        return trackToLink.title
+            .replacingOccurrences(of: "_", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    @objc private func cancel() {
+        dismiss(animated: true)
     }
 
     private func performSearch(term: String) {
@@ -30,16 +56,22 @@ final class DiscoverViewController: UIViewController {
 
         activityIndicator.startAnimating()
         statusLabel.text = "Searching…"
+        let searchID = UUID()
+        activeSearchID = searchID
         searchService.search(term: cleanedTerm) { [weak self] result in
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, self.activeSearchID == searchID else { return }
                 self.activityIndicator.stopAnimating()
                 switch result {
                 case .success(let songs):
                     self.songs = songs
-                    self.statusLabel.text = songs.isEmpty
-                        ? "No songs found."
-                        : "\(songs.count) public catalog results"
+                    if songs.isEmpty {
+                        self.statusLabel.text = "No songs found. Try a shorter search."
+                    } else {
+                        let iTunesCount = songs.filter { $0.catalogSource == .iTunes }.count
+                        let musicBrainzCount = songs.filter { $0.catalogSource == .musicBrainz }.count
+                        self.statusLabel.text = "\(songs.count) results • \(iTunesCount) iTunes • \(musicBrainzCount) MusicBrainz"
+                    }
                     self.tableView.reloadData()
                 case .failure(let error):
                     self.songs = []
@@ -70,8 +102,13 @@ extension DiscoverViewController: UITableViewDataSource, UITableViewDelegate {
         let song = songs[indexPath.row]
         var configuration = cell.defaultContentConfiguration()
         configuration.text = song.trackName
-        configuration.secondaryText = song.artistName
-        configuration.image = UIImage(systemName: "globe.americas.fill")
+        let album = song.collectionName.map { " • \($0)" } ?? ""
+        configuration.secondaryText = "\(song.artistName)\(album) • \(song.catalogSource.displayName)"
+        configuration.image = UIImage(
+            systemName: song.catalogSource == .musicBrainz
+                ? "waveform.badge.magnifyingglass"
+                : "music.note"
+        )
         configuration.imageProperties.tintColor = NanosTheme.saved.highlightColor
         cell.contentConfiguration = configuration
         cell.accessoryType = .disclosureIndicator
@@ -83,6 +120,8 @@ extension DiscoverViewController: UITableViewDataSource, UITableViewDelegate {
         let controller = storyboard?.instantiateViewController(withIdentifier: "RemoteSongDetailViewController")
         guard let detailController = controller as? RemoteSongDetailViewController else { return }
         detailController.song = songs[indexPath.row]
+        detailController.trackToLink = trackToLink
+        detailController.onLinkComplete = onLinkComplete
         navigationController?.pushViewController(detailController, animated: true)
     }
 }

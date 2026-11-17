@@ -24,6 +24,9 @@
 		A10000000000000000000010 /* NowPlayingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* NowPlayingViewController.swift */; };
 		A10000000000000000000011 /* DiscoverViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* DiscoverViewController.swift */; };
 		A10000000000000000000012 /* RemoteSongDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* RemoteSongDetailViewController.swift */; };
+		A10000000000000000000014 /* TrackSetupCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* TrackSetupCoordinator.swift */; };
+		A10000000000000000000015 /* MusicBrainzService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* MusicBrainzService.swift */; };
+		A10000000000000000000016 /* CatalogSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* CatalogSearchService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +49,9 @@
 		B10000000000000000000011 /* DiscoverViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverViewController.swift; sourceTree = "<group>"; };
 		B10000000000000000000012 /* RemoteSongDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSongDetailViewController.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000000000000000000014 /* TrackSetupCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackSetupCoordinator.swift; sourceTree = "<group>"; };
+		B10000000000000000000015 /* MusicBrainzService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBrainzService.swift; sourceTree = "<group>"; };
+		B10000000000000000000016 /* CatalogSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogSearchService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,6 +87,9 @@
 				B10000000000000000000012 /* RemoteSongDetailViewController.swift */,
 				B10000000000000000000009 /* ClickWheelView.swift */,
 				B1000000000000000000000A /* TrackEditorViewController.swift */,
+				B10000000000000000000014 /* TrackSetupCoordinator.swift */,
+				B10000000000000000000015 /* MusicBrainzService.swift */,
+				B10000000000000000000016 /* CatalogSearchService.swift */,
 				B1000000000000000000000C /* AppEnvironment.swift */,
 				B1000000000000000000000D /* NanosTheme.swift */,
 				B1000000000000000000000E /* ITunesService.swift */,
@@ -179,6 +188,9 @@
 				A10000000000000000000012 /* RemoteSongDetailViewController.swift in Sources */,
 				A10000000000000000000009 /* ClickWheelView.swift in Sources */,
 				A1000000000000000000000A /* TrackEditorViewController.swift in Sources */,
+				A10000000000000000000014 /* TrackSetupCoordinator.swift in Sources */,
+				A10000000000000000000015 /* MusicBrainzService.swift in Sources */,
+				A10000000000000000000016 /* CatalogSearchService.swift in Sources */,
 				A1000000000000000000000C /* AppEnvironment.swift in Sources */,
 				A1000000000000000000000D /* NanosTheme.swift in Sources */,
 				A1000000000000000000000E /* ITunesService.swift in Sources */,
@@ -239,6 +251,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = R5LHD6VQ8U;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NANOS/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -262,6 +275,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = R5LHD6VQ8U;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NANOS/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

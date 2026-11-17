@@ -112,8 +112,11 @@
                                                 <fontDescription key="fontDescription" type="system" pointSize="12"/>
                                                 <color key="textColor" systemColor="secondaryLabelColor"/>
                                             </label>
+                                            <slider opaque="NO" contentMode="scaleToFill" value="0.65" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-volume">
+                                                <rect key="frame" x="14" y="184" width="333" height="30"/>
+                                            </slider>
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="MENU: Back" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="main-now-hint">
-                                                <rect key="frame" x="16" y="205" width="329" height="17"/>
+                                                <rect key="frame" x="16" y="220" width="329" height="17"/>
                                                 <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="12"/>
                                                 <color key="textColor" systemColor="secondaryLabelColor"/>
                                             </label>
@@ -138,7 +141,10 @@
                                             <constraint firstItem="main-now-elapsed" firstAttribute="leading" secondItem="main-now-progress" secondAttribute="leading" id="main-now-elapsed-leading"/>
                                             <constraint firstItem="main-now-remaining" firstAttribute="centerY" secondItem="main-now-elapsed" secondAttribute="centerY" id="main-now-remaining-center"/>
                                             <constraint firstItem="main-now-remaining" firstAttribute="trailing" secondItem="main-now-progress" secondAttribute="trailing" id="main-now-remaining-trailing"/>
-                                            <constraint firstItem="main-now-hint" firstAttribute="top" secondItem="main-now-elapsed" secondAttribute="bottom" constant="18" id="main-now-hint-top"/>
+                                            <constraint firstItem="main-now-volume" firstAttribute="top" secondItem="main-now-elapsed" secondAttribute="bottom" constant="2" id="main-now-volume-top"/>
+                                            <constraint firstItem="main-now-volume" firstAttribute="leading" secondItem="main-now-progress" secondAttribute="leading" id="main-now-volume-leading"/>
+                                            <constraint firstItem="main-now-volume" firstAttribute="trailing" secondItem="main-now-progress" secondAttribute="trailing" id="main-now-volume-trailing"/>
+                                            <constraint firstItem="main-now-hint" firstAttribute="top" secondItem="main-now-volume" secondAttribute="bottom" constant="2" id="main-now-hint-top"/>
                                             <constraint firstItem="main-now-hint" firstAttribute="leading" secondItem="main-now-progress" secondAttribute="leading" id="main-now-hint-leading"/>
                                             <constraint firstItem="main-now-hint" firstAttribute="trailing" secondItem="main-now-progress" secondAttribute="trailing" id="main-now-hint-trailing"/>
                                         </constraints>
@@ -202,6 +208,7 @@
                         <outlet property="nowPlayingProgressView" destination="main-now-progress" id="outlet-main-now-progress"/>
                         <outlet property="nowPlayingRemainingLabel" destination="main-now-remaining" id="outlet-main-now-remaining"/>
                         <outlet property="nowPlayingTitleLabel" destination="main-now-title" id="outlet-main-now-title"/>
+                        <outlet property="nowPlayingVolumeSlider" destination="main-now-volume" id="outlet-main-now-volume"/>
                         <outlet property="songCountLabel" destination="song-count-label" id="outlet-song-count"/>
                         <outlet property="wheelView" destination="click-wheel" id="outlet-wheel"/>
                     </connections>
@@ -241,7 +248,7 @@
                             <constraint firstItem="local-empty-label" firstAttribute="width" relation="lessThanOrEqual" constant="320" id="local-empty-width"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="Songs" id="local-tracks-navigation-item"/>
+                    <navigationItem key="navigationItem" title="Library" id="local-tracks-navigation-item"/>
                     <connections>
                         <outlet property="emptyLabel" destination="local-empty-label" id="outlet-local-empty"/>
                         <outlet property="tableView" destination="local-tracks-table" id="outlet-local-table"/>
@@ -335,20 +342,20 @@
             <point key="canvasLocation" x="1060" y="-150"/>
         </scene>
 
-        <!--Discover Navigation Controller-->
+        <!--Library Navigation Controller-->
         <scene sceneID="discover-navigation-scene">
             <objects>
                 <navigationController id="discover-navigation" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="Discover" id="discover-tab-item"/>
+                    <tabBarItem key="tabBarItem" title="Library" id="discover-tab-item"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="discover-navigation-bar"><rect key="frame" x="0.0" y="59" width="393" height="44"/><autoresizingMask key="autoresizingMask"/></navigationBar>
-                    <connections><segue destination="discover-controller" kind="relationship" relationship="rootViewController" id="discover-root-segue"/></connections>
+                    <connections><segue destination="local-tracks-controller" kind="relationship" relationship="rootViewController" id="discover-root-segue"/></connections>
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="discover-nav-first-responder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="-620" y="500"/>
         </scene>
 
-        <!--Discover-->
+        <!--Catalog Match-->
         <scene sceneID="discover-scene">
             <objects>
                 <viewController storyboardIdentifier="DiscoverViewController" id="discover-controller" customClass="DiscoverViewController" customModule="NANOS" customModuleProvider="target" sceneMemberID="viewController">
@@ -378,7 +385,7 @@
                             <constraint firstAttribute="bottom" secondItem="discover-table" secondAttribute="bottom" id="discover-table-bottom"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="Discover" id="discover-navigation-item"/>
+                    <navigationItem key="navigationItem" title="Catalog Match" id="discover-navigation-item"/>
                     <connections>
                         <outlet property="activityIndicator" destination="discover-activity" id="outlet-discover-activity"/>
                         <outlet property="searchBar" destination="discover-search-bar" id="outlet-discover-search"/>
@@ -404,7 +411,8 @@
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Artist" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-artist-label"><rect key="frame" x="28" y="374" width="337" height="22"/><fontDescription key="fontDescription" type="system" pointSize="18"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Album:" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-album-label"><rect key="frame" x="28" y="414" width="337" height="20"/><fontDescription key="fontDescription" type="system" pointSize="16"/></label>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Genre:" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-genre-label"><rect key="frame" x="28" y="444" width="337" height="20"/><fontDescription key="fontDescription" type="system" pointSize="16"/></label>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Public API data" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-source-label"><rect key="frame" x="36" y="500" width="321" height="56"/><fontDescription key="fontDescription" type="system" pointSize="13"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="remote-link-button"><rect key="frame" x="36" y="488" width="321" height="48"/><constraints><constraint firstAttribute="height" constant="48" id="remote-link-height"/></constraints><fontDescription key="fontDescription" type="system" weight="semibold" pointSize="17"/><state key="normal" title="Link Song Information"/></button>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Catalog information from the iTunes Search API." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="remote-source-label"><rect key="frame" x="36" y="550" width="321" height="56"/><fontDescription key="fontDescription" type="system" pointSize="13"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="remote-detail-safe-area"/>
                         <color key="backgroundColor" systemColor="systemGroupedBackgroundColor"/>
@@ -423,7 +431,10 @@
                             <constraint firstItem="remote-genre-label" firstAttribute="top" secondItem="remote-album-label" secondAttribute="bottom" constant="10" id="remote-genre-top"/>
                             <constraint firstItem="remote-genre-label" firstAttribute="leading" secondItem="remote-title-label" secondAttribute="leading" id="remote-genre-leading"/>
                             <constraint firstItem="remote-genre-label" firstAttribute="trailing" secondItem="remote-title-label" secondAttribute="trailing" id="remote-genre-trailing"/>
-                            <constraint firstItem="remote-source-label" firstAttribute="top" secondItem="remote-genre-label" secondAttribute="bottom" constant="32" id="remote-source-top"/>
+                            <constraint firstItem="remote-link-button" firstAttribute="top" secondItem="remote-genre-label" secondAttribute="bottom" constant="24" id="remote-link-top"/>
+                            <constraint firstItem="remote-link-button" firstAttribute="leading" secondItem="remote-detail-safe-area" secondAttribute="leading" constant="36" id="remote-link-leading"/>
+                            <constraint firstItem="remote-detail-safe-area" firstAttribute="trailing" secondItem="remote-link-button" secondAttribute="trailing" constant="36" id="remote-link-trailing"/>
+                            <constraint firstItem="remote-source-label" firstAttribute="top" secondItem="remote-link-button" secondAttribute="bottom" constant="14" id="remote-source-top"/>
                             <constraint firstItem="remote-source-label" firstAttribute="leading" secondItem="remote-detail-safe-area" secondAttribute="leading" constant="36" id="remote-source-leading"/>
                             <constraint firstItem="remote-detail-safe-area" firstAttribute="trailing" secondItem="remote-source-label" secondAttribute="trailing" constant="36" id="remote-source-trailing"/>
                         </constraints>
@@ -434,6 +445,7 @@
                         <outlet property="artistLabel" destination="remote-artist-label" id="outlet-remote-artist"/>
                         <outlet property="artworkImageView" destination="remote-artwork" id="outlet-remote-artwork"/>
                         <outlet property="genreLabel" destination="remote-genre-label" id="outlet-remote-genre"/>
+                        <outlet property="linkButton" destination="remote-link-button" id="outlet-remote-link"/>
                         <outlet property="sourceLabel" destination="remote-source-label" id="outlet-remote-source"/>
                         <outlet property="titleLabel" destination="remote-title-label" id="outlet-remote-title"/>
                     </connections>
@@ -451,35 +463,43 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="editor-artwork"><rect key="frame" x="116.5" y="83" width="160" height="160"/><color key="backgroundColor" systemColor="systemGray4Color"/><constraints><constraint firstAttribute="width" constant="160" id="editor-artwork-width"/><constraint firstAttribute="height" secondItem="editor-artwork" secondAttribute="width" id="editor-artwork-square"/></constraints></imageView>
-                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="editor-choose-button"><rect key="frame" x="24" y="263" width="345" height="44"/><constraints><constraint firstAttribute="height" constant="44" id="editor-choose-height"/></constraints><state key="normal" title="Choose Cover Image"/></button>
-                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="editor-remove-button"><rect key="frame" x="24" y="315" width="345" height="40"/><color key="tintColor" systemColor="systemRedColor"/><constraints><constraint firstAttribute="height" constant="40" id="editor-remove-height"/></constraints><state key="normal" title="Remove Cover Image"/></button>
-                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Song Title" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-title-field"><rect key="frame" x="24" y="379" width="345" height="50"/><constraints><constraint firstAttribute="height" constant="50" id="editor-title-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
-                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Artist" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-artist-field"><rect key="frame" x="24" y="441" width="345" height="50"/><constraints><constraint firstAttribute="height" constant="50" id="editor-artist-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
-                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Album" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-album-field"><rect key="frame" x="24" y="503" width="345" height="50"/><constraints><constraint firstAttribute="height" constant="50" id="editor-album-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="These changes only affect how the song appears inside NANOS. The original file is not edited." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="editor-help-label"><rect key="frame" x="32" y="577" width="329" height="48"/><fontDescription key="fontDescription" type="system" pointSize="13"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="editor-artwork"><rect key="frame" x="126.5" y="75" width="140" height="140"/><color key="backgroundColor" systemColor="systemGray4Color"/><constraints><constraint firstAttribute="width" constant="140" id="editor-artwork-width"/><constraint firstAttribute="height" secondItem="editor-artwork" secondAttribute="width" id="editor-artwork-square"/></constraints></imageView>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="editor-choose-button"><rect key="frame" x="24" y="227" width="345" height="36"/><constraints><constraint firstAttribute="height" constant="36" id="editor-choose-height"/></constraints><state key="normal" title="Choose Cover Image"/></button>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="editor-remove-button"><rect key="frame" x="24" y="267" width="345" height="32"/><color key="tintColor" systemColor="systemRedColor"/><constraints><constraint firstAttribute="height" constant="32" id="editor-remove-height"/></constraints><state key="normal" title="Remove Cover Image"/></button>
+                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Song Title" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-title-field"><rect key="frame" x="24" y="315" width="345" height="44"/><constraints><constraint firstAttribute="height" constant="44" id="editor-title-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
+                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Artist" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-artist-field"><rect key="frame" x="24" y="367" width="345" height="44"/><constraints><constraint firstAttribute="height" constant="44" id="editor-artist-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
+                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Album" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-album-field"><rect key="frame" x="24" y="419" width="345" height="44"/><constraints><constraint firstAttribute="height" constant="44" id="editor-album-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
+                            <textField opaque="NO" contentMode="scaleToFill" borderStyle="roundedRect" placeholder="Genre" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="editor-genre-field"><rect key="frame" x="24" y="471" width="345" height="44"/><constraints><constraint firstAttribute="height" constant="44" id="editor-genre-height"/></constraints><fontDescription key="fontDescription" type="system" pointSize="17"/><textInputTraits key="textInputTraits"/></textField>
+                            <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="editor-lookup-button"><rect key="frame" x="24" y="531" width="345" height="44"/><constraints><constraint firstAttribute="height" constant="44" id="editor-lookup-height"/></constraints><fontDescription key="fontDescription" type="system" weight="semibold" pointSize="16"/><state key="normal" title="Look Up Song Information"/></button>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="These changes only affect how the song appears inside NANOS. The original file is not edited." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="editor-help-label"><rect key="frame" x="32" y="591" width="329" height="48"/><fontDescription key="fontDescription" type="system" pointSize="13"/><color key="textColor" systemColor="secondaryLabelColor"/></label>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="track-editor-safe-area"/>
                         <color key="backgroundColor" systemColor="systemGroupedBackgroundColor"/>
                         <constraints>
-                            <constraint firstItem="editor-artwork" firstAttribute="top" secondItem="track-editor-safe-area" secondAttribute="top" constant="24" id="editor-artwork-top"/>
+                            <constraint firstItem="editor-artwork" firstAttribute="top" secondItem="track-editor-safe-area" secondAttribute="top" constant="16" id="editor-artwork-top"/>
                             <constraint firstItem="editor-artwork" firstAttribute="centerX" secondItem="track-editor-safe-area" secondAttribute="centerX" id="editor-artwork-center"/>
-                            <constraint firstItem="editor-choose-button" firstAttribute="top" secondItem="editor-artwork" secondAttribute="bottom" constant="20" id="editor-choose-top"/>
+                            <constraint firstItem="editor-choose-button" firstAttribute="top" secondItem="editor-artwork" secondAttribute="bottom" constant="12" id="editor-choose-top"/>
                             <constraint firstItem="editor-choose-button" firstAttribute="leading" secondItem="track-editor-safe-area" secondAttribute="leading" constant="24" id="editor-choose-leading"/>
                             <constraint firstItem="track-editor-safe-area" firstAttribute="trailing" secondItem="editor-choose-button" secondAttribute="trailing" constant="24" id="editor-choose-trailing"/>
-                            <constraint firstItem="editor-remove-button" firstAttribute="top" secondItem="editor-choose-button" secondAttribute="bottom" constant="8" id="editor-remove-top"/>
+                            <constraint firstItem="editor-remove-button" firstAttribute="top" secondItem="editor-choose-button" secondAttribute="bottom" constant="4" id="editor-remove-top"/>
                             <constraint firstItem="editor-remove-button" firstAttribute="leading" secondItem="editor-choose-button" secondAttribute="leading" id="editor-remove-leading"/>
                             <constraint firstItem="editor-remove-button" firstAttribute="trailing" secondItem="editor-choose-button" secondAttribute="trailing" id="editor-remove-trailing"/>
-                            <constraint firstItem="editor-title-field" firstAttribute="top" secondItem="editor-remove-button" secondAttribute="bottom" constant="24" id="editor-title-top"/>
+                            <constraint firstItem="editor-title-field" firstAttribute="top" secondItem="editor-remove-button" secondAttribute="bottom" constant="16" id="editor-title-top"/>
                             <constraint firstItem="editor-title-field" firstAttribute="leading" secondItem="track-editor-safe-area" secondAttribute="leading" constant="24" id="editor-title-leading"/>
                             <constraint firstItem="track-editor-safe-area" firstAttribute="trailing" secondItem="editor-title-field" secondAttribute="trailing" constant="24" id="editor-title-trailing"/>
-                            <constraint firstItem="editor-artist-field" firstAttribute="top" secondItem="editor-title-field" secondAttribute="bottom" constant="12" id="editor-artist-top"/>
+                            <constraint firstItem="editor-artist-field" firstAttribute="top" secondItem="editor-title-field" secondAttribute="bottom" constant="8" id="editor-artist-top"/>
                             <constraint firstItem="editor-artist-field" firstAttribute="leading" secondItem="editor-title-field" secondAttribute="leading" id="editor-artist-leading"/>
                             <constraint firstItem="editor-artist-field" firstAttribute="trailing" secondItem="editor-title-field" secondAttribute="trailing" id="editor-artist-trailing"/>
-                            <constraint firstItem="editor-album-field" firstAttribute="top" secondItem="editor-artist-field" secondAttribute="bottom" constant="12" id="editor-album-top"/>
+                            <constraint firstItem="editor-album-field" firstAttribute="top" secondItem="editor-artist-field" secondAttribute="bottom" constant="8" id="editor-album-top"/>
                             <constraint firstItem="editor-album-field" firstAttribute="leading" secondItem="editor-title-field" secondAttribute="leading" id="editor-album-leading"/>
                             <constraint firstItem="editor-album-field" firstAttribute="trailing" secondItem="editor-title-field" secondAttribute="trailing" id="editor-album-trailing"/>
-                            <constraint firstItem="editor-help-label" firstAttribute="top" secondItem="editor-album-field" secondAttribute="bottom" constant="24" id="editor-help-top"/>
+                            <constraint firstItem="editor-genre-field" firstAttribute="top" secondItem="editor-album-field" secondAttribute="bottom" constant="8" id="editor-genre-top"/>
+                            <constraint firstItem="editor-genre-field" firstAttribute="leading" secondItem="editor-title-field" secondAttribute="leading" id="editor-genre-leading"/>
+                            <constraint firstItem="editor-genre-field" firstAttribute="trailing" secondItem="editor-title-field" secondAttribute="trailing" id="editor-genre-trailing"/>
+                            <constraint firstItem="editor-lookup-button" firstAttribute="top" secondItem="editor-genre-field" secondAttribute="bottom" constant="16" id="editor-lookup-top"/>
+                            <constraint firstItem="editor-lookup-button" firstAttribute="leading" secondItem="editor-title-field" secondAttribute="leading" id="editor-lookup-leading"/>
+                            <constraint firstItem="editor-lookup-button" firstAttribute="trailing" secondItem="editor-title-field" secondAttribute="trailing" id="editor-lookup-trailing"/>
+                            <constraint firstItem="editor-help-label" firstAttribute="top" secondItem="editor-lookup-button" secondAttribute="bottom" constant="16" id="editor-help-top"/>
                             <constraint firstItem="editor-help-label" firstAttribute="leading" secondItem="track-editor-safe-area" secondAttribute="leading" constant="32" id="editor-help-leading"/>
                             <constraint firstItem="track-editor-safe-area" firstAttribute="trailing" secondItem="editor-help-label" secondAttribute="trailing" constant="32" id="editor-help-trailing"/>
                             <constraint firstItem="track-editor-safe-area" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="editor-help-label" secondAttribute="bottom" constant="20" id="editor-help-bottom"/>
@@ -491,6 +511,8 @@
                         <outlet property="artistField" destination="editor-artist-field" id="outlet-editor-artist"/>
                         <outlet property="artworkView" destination="editor-artwork" id="outlet-editor-artwork"/>
                         <outlet property="chooseArtworkButton" destination="editor-choose-button" id="outlet-editor-choose"/>
+                        <outlet property="genreField" destination="editor-genre-field" id="outlet-editor-genre"/>
+                        <outlet property="lookupButton" destination="editor-lookup-button" id="outlet-editor-lookup"/>
                         <outlet property="removeArtworkButton" destination="editor-remove-button" id="outlet-editor-remove"/>
                         <outlet property="titleField" destination="editor-title-field" id="outlet-editor-title"/>
                     </connections>
