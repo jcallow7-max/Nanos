@@ -1,5 +1,6 @@
 import UIKit
 
+// Builds the two UIKit navigation stacks used by the tab bar.
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 

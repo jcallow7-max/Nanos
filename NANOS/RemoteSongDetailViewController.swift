@@ -1,5 +1,6 @@
 import UIKit
 
+// Applies selected catalog metadata while keeping the imported audio file.
 final class RemoteSongDetailViewController: UIViewController {
     @IBOutlet private weak var artworkImageView: UIImageView!
     @IBOutlet private weak var titleLabel: UILabel!

@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 
+// Copies audio files and saves the custom Track and Playlist data.
 final class MusicLibrary {
     private(set) var tracks: [Track] = []
     private(set) var playlists: [Playlist] = []
@@ -125,6 +126,7 @@ final class MusicLibrary {
 
     @discardableResult
     func importAudio(from sourceURL: URL) -> Result<Track, Error> {
+        // Files gives NANOS a security-scoped URL on a real iPhone.
         let hasAccess = sourceURL.startAccessingSecurityScopedResource()
         var copiedURL: URL?
         defer {
@@ -143,12 +145,12 @@ final class MusicLibrary {
             try fileManager.copyItem(at: sourceURL, to: destination)
             copiedURL = destination
 
-            let player = try AVAudioPlayer(contentsOf: destination)
+            let durationReader = try AVAudioPlayer(contentsOf: destination)
             let cleanTitle = sourceURL.deletingPathExtension().lastPathComponent
             let track = Track(
                 title: cleanTitle.isEmpty ? "Untitled" : cleanTitle,
                 audioFileName: storedName,
-                duration: player.duration
+                duration: durationReader.duration
             )
             tracks.append(track)
             sortTracks()
@@ -204,6 +206,7 @@ final class MusicLibrary {
     }
 
     private func load() {
+        // Track and Playlist both use Codable before going into UserDefaults.
         if let data = defaults.data(forKey: storageKey) {
             do {
                 tracks = try JSONDecoder().decode([Track].self, from: data)

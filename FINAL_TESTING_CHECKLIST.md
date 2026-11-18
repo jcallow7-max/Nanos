@@ -19,6 +19,10 @@ Do this once, in order, before recording.
 - [ ] Confirm the click wheel stays visible and the app does not switch to the Library tab.
 - [ ] Choose Playlists and confirm it also opens inside the nano display.
 - [ ] Open Now Playing and confirm it replaces only the upper nano display.
+- [ ] Open Appearance and confirm its colors appear inside the upper display instead of an action sheet.
+- [ ] Choose a color with the wheel and center button, then press MENU to return.
+- [ ] Open About and confirm its information appears inside the upper display instead of an alert.
+- [ ] Press MENU from About and confirm it returns to the main menu.
 - [ ] Press MENU and confirm the upper display returns to the main menu.
 - [ ] Open Catalog Match from an imported song, open a result, and use Back.
 - [ ] Confirm no screen crashes because of a missing Storyboard outlet.
@@ -28,6 +32,7 @@ Do this once, in order, before recording.
 - [ ] Drag clockwise and confirm the menu highlight moves down.
 - [ ] Drag counterclockwise and confirm the highlight moves up.
 - [ ] Press the center circle and confirm it opens the highlighted item.
+- [ ] Tap a row in the upper display and confirm it does not open; only the center button activates it.
 - [ ] Press the wheel's previous, play/pause, and next buttons after a song is loaded.
 
 ## 4. Local Import and Persistence
@@ -67,7 +72,7 @@ Do this once, in order, before recording.
 - [ ] Confirm the progress bar moves while the song plays.
 - [ ] Rotate the wheel on Now Playing and confirm the volume percentage changes.
 - [ ] Confirm the on-screen volume slider moves with the wheel and the audio level changes immediately.
-- [ ] Drag the volume slider and confirm its percentage and audio level update immediately.
+- [ ] Tap or drag the volume indicator and confirm it does not replace wheel control.
 - [ ] Relaunch NANOS and confirm it remembers the last app volume.
 - [ ] With two songs imported, test previous and next.
 
@@ -99,7 +104,7 @@ Do this section on the physical iPhone. The simulator is not enough for the fina
 
 ## 9. UserDefaults
 
-- [ ] Change Appearance from Graphite to another color.
+- [ ] Change Appearance from Graphite to another color using the wheel and center button.
 - [ ] Close and relaunch the app.
 - [ ] Confirm the color is still selected.
 - [ ] Confirm the edited Track information still appears.

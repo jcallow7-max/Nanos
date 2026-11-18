@@ -3,6 +3,7 @@ import Foundation
 import MediaPlayer
 import UIKit
 
+// Keeps local playback, the queue, and iOS Now Playing controls together.
 final class AudioPlayer: NSObject, AVAudioPlayerDelegate {
     private static let volumeStorageKey = "nanos.playbackVolume"
 
@@ -11,13 +12,13 @@ final class AudioPlayer: NSObject, AVAudioPlayerDelegate {
     private(set) var elapsed: Double = 0
     private(set) var duration: Double = 0
 
-    private var storedVolume: Double
+    private var savedVolume: Double
 
     var volume: Double {
-        get { storedVolume }
+        get { savedVolume }
         set {
             let clampedVolume = min(max(newValue, 0), 1)
-            storedVolume = clampedVolume
+            savedVolume = clampedVolume
             player?.volume = Float(clampedVolume)
             UserDefaults.standard.set(clampedVolume, forKey: Self.volumeStorageKey)
             onUpdate?()
@@ -38,9 +39,9 @@ final class AudioPlayer: NSObject, AVAudioPlayerDelegate {
     override init() {
         let defaults = UserDefaults.standard
         if defaults.object(forKey: Self.volumeStorageKey) == nil {
-            storedVolume = 0.65
+            savedVolume = 0.65
         } else {
-            storedVolume = min(max(defaults.double(forKey: Self.volumeStorageKey), 0), 1)
+            savedVolume = min(max(defaults.double(forKey: Self.volumeStorageKey), 0), 1)
         }
         super.init()
         configureRemoteCommands()
@@ -305,6 +306,7 @@ final class AudioPlayer: NSObject, AVAudioPlayerDelegate {
     }
 
     private func configureRemoteCommands() {
+        // These are the buttons shown on the Lock Screen and in Control Center.
         let commandCenter = MPRemoteCommandCenter.shared()
 
         commandCenter.playCommand.isEnabled = true

@@ -30,6 +30,7 @@ I make music and end up with demos that are not on streaming. Those files usuall
 - [x] User can open NANOS to a UIKit click-wheel interface.
 - [x] User can rotate the virtual wheel to move the highlighted menu row.
 - [x] User can press the center button to select a menu item.
+- [x] Rows in the Player display ignore direct taps so menu navigation stays wheel-controlled.
 - [x] User can import an audio file with the iOS Files picker.
 - [x] NANOS copies the imported audio into its Documents folder.
 - [x] User can classify an import as an original track or an existing released song.
@@ -42,7 +43,7 @@ I make music and end up with demos that are not on streaming. Those files usuall
 - [x] User can add or remove Library songs from playlists without duplicating or deleting the audio file.
 - [x] User can play a playlist as its own previous/next queue.
 - [x] User can select a song and open the embedded Now Playing display without losing the click wheel.
-- [x] User can play, pause, track progress, change volume with the wheel or slider, and move to the previous or next local song.
+- [x] User can play, pause, track progress, change volume with the wheel, see the slider update live, and move to the previous or next local song.
 - [x] Audio keeps playing when the phone is locked or NANOS is in the background.
 - [x] The Lock Screen and Control Center show the current song, artwork, progress, and playback controls.
 - [x] Lock Screen controls can play, pause, seek, and move through the local queue.
@@ -76,7 +77,7 @@ I make music and end up with demos that are not on streaming. Those files usuall
 
 ### Player Tab / Main Menu
 
-The main menu has Songs, Playlists, Now Playing, Import Song, Appearance, and About. The wheel moves through the menu and the center button opens the selected item.
+The main menu has Songs, Playlists, Now Playing, Import Song, Appearance, and About. The wheel moves through the menu and the center button opens the selected item. Tapping a row does not activate it, so the upper display behaves like a non-touch click-wheel player. Playlist management swipes remain available.
 
 ### Songs and Playlists in the Nano Display
 
@@ -88,7 +89,11 @@ Shows the local imported library in a `UITableView`. Selecting a row passes that
 
 ### Now Playing
 
-Now Playing is a state inside the nano's upper display, not a separate full-screen page. It shows the cover, title, artist, album, progress, time, and a live volume slider while the click wheel stays visible. Rotating the wheel changes volume in real time, and the slider can also be dragged directly. `MENU` returns to the Songs or playlist list that started playback.
+Now Playing is a state inside the nano's upper display, not a separate full-screen page. It shows the cover, title, artist, album, progress, time, and a live volume indicator while the click wheel stays visible. Rotating the wheel changes volume in real time and moves the indicator. `MENU` returns to the Songs or playlist list that started playback.
+
+### Appearance and About
+
+Appearance and About open inside the upper display instead of using iOS popups. Appearance is a wheel-controlled color list with a checkmark beside the current color. About shows local library and version information. `MENU` returns to the main menu from either screen.
 
 ### Import Type / Edit Song
 
@@ -151,6 +156,7 @@ This setup satisfies the course requirement while keeping the click wheel as the
 
 ## How the Code Is Split Up
 
+- The harder parts of the code have short comments explaining why they work that way.
 - `Info.plist`, `AppDelegate.swift`, and `SceneDelegate.swift` handle the iOS app and scene lifecycle. `SceneDelegate` creates the tab/navigation structure and loads the two main screens from `Main.storyboard`.
 - `Main.storyboard` contains the tab bar, both navigation controllers, and the main screens with Auto Layout constraints.
 - `MainMenuViewController.swift` connects the click wheel to the main menu, embedded Songs, Playlists, playlist songs, and Now Playing states.
@@ -253,6 +259,7 @@ The first version proved that the wheel idea could work, but it still used place
 - [x] Added remote play, pause, seek, previous, and next controls plus interruption handling.
 - [x] Moved the Songs browser into the nano display with full wheel navigation.
 - [x] Added persistent playlists, playlist queues, and Library membership controls.
+- [x] Moved Appearance and About into the nano display and made Player navigation wheel-only.
 - [x] Fixed keyboard avoidance so the Genre field stays visible while typing.
 - [ ] Run the final Xcode build and simulator test.
 - [ ] Record and add the final video.
@@ -297,4 +304,4 @@ A free Apple Account works for personal testing, but its development install exp
 
 ## Current Status
 
-The final rubric features are implemented, including the embedded wheel-controlled Songs browser, persistent playlists, background playback, and Lock Screen controls. The remaining work is device verification: build it in Xcode, run the complete checklist on the iPhone, fix any issue Xcode reports, and record the final video.
+The final rubric features are implemented, including the wheel-only Player display, embedded Songs, in-display Appearance and About screens, persistent playlists, background playback, and Lock Screen controls. The remaining work is device verification: build it in Xcode, run the complete checklist on the iPhone, fix any issue Xcode reports, and record the final video.

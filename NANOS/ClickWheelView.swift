@@ -1,5 +1,6 @@
 import UIKit
 
+// Turns a circular drag into one menu step at a time.
 final class ClickWheelView: UIView {
     var onRotate: ((Int) -> Void)?
     var onMenu: (() -> Void)?
@@ -94,6 +95,7 @@ final class ClickWheelView: UIView {
     }
 
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
+        // Ignore the center so button presses do not count as wheel movement.
         let location = gesture.location(in: self)
         let center = CGPoint(x: bounds.midX, y: bounds.midY)
         let distance = hypot(location.x - center.x, location.y - center.y)

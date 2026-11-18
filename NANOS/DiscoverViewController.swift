@@ -1,5 +1,6 @@
 import UIKit
 
+// Searches metadata for an existing song without replacing its local audio.
 final class DiscoverViewController: UIViewController {
     @IBOutlet private weak var searchBar: UISearchBar!
     @IBOutlet private weak var tableView: UITableView!
@@ -7,8 +8,8 @@ final class DiscoverViewController: UIViewController {
     @IBOutlet private weak var activityIndicator: UIActivityIndicatorView!
 
     private let searchService: MusicSearching = AppEnvironment.shared.searchService
-    private var songs: [RemoteSong] = []
-    private var activeSearchID = UUID()
+    private var catalogResults: [RemoteSong] = []
+    private var latestSearchID = UUID()
 
     var trackToLink: Track?
     var onLinkComplete: ((Track) -> Void)?
@@ -57,14 +58,15 @@ final class DiscoverViewController: UIViewController {
         activityIndicator.startAnimating()
         statusLabel.text = "Searching…"
         let searchID = UUID()
-        activeSearchID = searchID
+        latestSearchID = searchID
         searchService.search(term: cleanedTerm) { [weak self] result in
             DispatchQueue.main.async {
-                guard let self, self.activeSearchID == searchID else { return }
+                // Ignore an older response if the user searched again quickly.
+                guard let self, self.latestSearchID == searchID else { return }
                 self.activityIndicator.stopAnimating()
                 switch result {
                 case .success(let songs):
-                    self.songs = songs
+                    self.catalogResults = songs
                     if songs.isEmpty {
                         self.statusLabel.text = "No songs found. Try a shorter search."
                     } else {
@@ -74,7 +76,7 @@ final class DiscoverViewController: UIViewController {
                     }
                     self.tableView.reloadData()
                 case .failure(let error):
-                    self.songs = []
+                    self.catalogResults = []
                     self.tableView.reloadData()
                     self.statusLabel.text = "Search failed: \(error.localizedDescription)"
                 }
@@ -92,14 +94,14 @@ extension DiscoverViewController: UISearchBarDelegate {
 
 extension DiscoverViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        songs.count
+        catalogResults.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let identifier = "RemoteSongCell"
         let cell = tableView.dequeueReusableCell(withIdentifier: identifier)
             ?? UITableViewCell(style: .subtitle, reuseIdentifier: identifier)
-        let song = songs[indexPath.row]
+        let song = catalogResults[indexPath.row]
         var configuration = cell.defaultContentConfiguration()
         configuration.text = song.trackName
         let album = song.collectionName.map { " • \($0)" } ?? ""
@@ -119,7 +121,7 @@ extension DiscoverViewController: UITableViewDataSource, UITableViewDelegate {
         tableView.deselectRow(at: indexPath, animated: true)
         let controller = storyboard?.instantiateViewController(withIdentifier: "RemoteSongDetailViewController")
         guard let detailController = controller as? RemoteSongDetailViewController else { return }
-        detailController.song = songs[indexPath.row]
+        detailController.song = catalogResults[indexPath.row]
         detailController.trackToLink = trackToLink
         detailController.onLinkComplete = onLinkComplete
         navigationController?.pushViewController(detailController, animated: true)

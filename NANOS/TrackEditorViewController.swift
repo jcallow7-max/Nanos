@@ -197,6 +197,7 @@ final class TrackEditorViewController: UIViewController,
     }
 
     private func moveEditorAboveKeyboard(using notification: Notification? = nil) {
+        // Shift only enough to keep the active field above the keyboard.
         guard let activeField, let keyboardFrame, let window = view.window else { return }
 
         let keyboardFrameInWindow = window.convert(keyboardFrame, from: nil)

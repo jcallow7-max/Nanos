@@ -76,6 +76,7 @@ enum MusicBrainzSearchError: LocalizedError {
     }
 }
 
+// MusicBrainz gives NANOS better coverage for some underground releases.
 final class MusicBrainzService: MusicSearching {
     private let session: URLSession
     private let schedulingQueue = DispatchQueue(label: "com.jacksoncalloway.NANOS.musicbrainz")

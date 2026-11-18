@@ -1,5 +1,6 @@
 import UIKit
 
+// Each color saves by name so it comes back after relaunching the app.
 enum NanosTheme: String, CaseIterable, Codable {
     case graphite = "Graphite"
     case silver = "Silver"

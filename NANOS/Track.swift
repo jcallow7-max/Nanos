@@ -1,5 +1,6 @@
 import Foundation
 
+// The choice made after a file is imported.
 enum TrackKind: String, Codable, CaseIterable {
     case original
     case existing
@@ -12,6 +13,7 @@ enum TrackKind: String, Codable, CaseIterable {
     }
 }
 
+// A local audio file plus the information NANOS displays for it.
 struct Track: Identifiable, Codable, Equatable {
     let id: UUID
     var title: String
@@ -68,6 +70,7 @@ struct Track: Identifiable, Codable, Equatable {
     }
 }
 
+// Playlists store track IDs so the audio file never gets duplicated.
 struct Playlist: Identifiable, Codable, Equatable {
     let id: UUID
     var name: String

@@ -1,6 +1,7 @@
 import UniformTypeIdentifiers
 import UIKit
 
+// One controller swaps the content inside the nano display.
 final class MainMenuViewController: UIViewController {
     @IBOutlet private weak var headerLabel: UILabel!
     @IBOutlet private weak var songCountLabel: UILabel!
@@ -18,13 +19,14 @@ final class MainMenuViewController: UIViewController {
     @IBOutlet private weak var nowPlayingVolumeSlider: UISlider!
     @IBOutlet private weak var nowPlayingHintLabel: UILabel!
 
-    private let environment = AppEnvironment.shared
-    private var selectedIndex = 0
-    private var mainMenuSelectedIndex = 0
-    private var playlistListSelectedIndex = 0
+    private let nanosApp = AppEnvironment.shared
+    private var wheelIndex = 0
+    private var savedMenuIndex = 0
+    private var savedPlaylistIndex = 0
+    // This enum state decides what the wheel and center button do.
     private var displayMode: PlayerDisplayMode = .menu
     private var returnModeAfterNowPlaying: PlayerDisplayMode = .menu
-    private var pendingTrack: Track?
+    private var trackFromLibrary: Track?
 
     private let menuItems: [MainMenuItem] = [
         MainMenuItem(title: "Songs", iconName: "music.note.list", action: .songs),
@@ -34,6 +36,36 @@ final class MainMenuViewController: UIViewController {
         MainMenuItem(title: "Appearance", iconName: "paintpalette", action: .appearance),
         MainMenuItem(title: "About", iconName: "info.circle", action: .about)
     ]
+
+    private var aboutItems: [AboutItem] {
+        [
+            AboutItem(
+                title: "NANOS",
+                subtitle: "Local music-file player",
+                iconName: "info.circle.fill"
+            ),
+            AboutItem(
+                title: "Songs",
+                subtitle: countText(nanosApp.library.tracks.count, singular: "stored song"),
+                iconName: "music.note"
+            ),
+            AboutItem(
+                title: "Playlists",
+                subtitle: countText(nanosApp.library.playlists.count, singular: "saved playlist"),
+                iconName: "music.note.house"
+            ),
+            AboutItem(
+                title: "Playback",
+                subtitle: "Imported local audio only",
+                iconName: "internaldrive"
+            ),
+            AboutItem(
+                title: "Version",
+                subtitle: "1.0",
+                iconName: "number"
+            )
+        ]
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -51,13 +83,9 @@ final class MainMenuViewController: UIViewController {
         nowPlayingVolumeSlider.minimumValue = 0
         nowPlayingVolumeSlider.maximumValue = 1
         nowPlayingVolumeSlider.isContinuous = true
+        nowPlayingVolumeSlider.isUserInteractionEnabled = false
         nowPlayingVolumeSlider.minimumValueImage = UIImage(systemName: "speaker.fill")
         nowPlayingVolumeSlider.maximumValueImage = UIImage(systemName: "speaker.wave.3.fill")
-        nowPlayingVolumeSlider.addTarget(
-            self,
-            action: #selector(volumeSliderChanged(_:)),
-            for: .valueChanged
-        )
 
         wheelView.onRotate = { [weak self] direction in
             self?.handleWheelRotation(direction)
@@ -69,13 +97,13 @@ final class MainMenuViewController: UIViewController {
             self?.handleMenuButton()
         }
         wheelView.onPrevious = { [weak self] in
-            self?.environment.player.previous()
+            self?.nanosApp.player.previous()
         }
         wheelView.onNext = { [weak self] in
-            self?.environment.player.next()
+            self?.nanosApp.player.next()
         }
         wheelView.onPlayPause = { [weak self] in
-            self?.environment.player.togglePlayPause()
+            self?.nanosApp.player.togglePlayPause()
             self?.updatePlaybackState()
             self?.updateNowPlayingDisplay()
         }
@@ -87,30 +115,30 @@ final class MainMenuViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        environment.library.onChange = { [weak self] in
+        nanosApp.library.onChange = { [weak self] in
             DispatchQueue.main.async {
                 self?.refreshCurrentDisplay()
             }
         }
-        environment.player.onUpdate = { [weak self] in
+        nanosApp.player.onUpdate = { [weak self] in
             DispatchQueue.main.async {
                 self?.updatePlaybackState()
                 self?.updateNowPlayingDisplay()
             }
         }
-        environment.player.onError = { [weak self] message in
+        nanosApp.player.onError = { [weak self] message in
             DispatchQueue.main.async {
                 self?.showAlert(title: "Playback Error", message: message)
             }
         }
 
-        if let pendingTrack {
-            environment.player.play(
-                pendingTrack,
-                in: environment.library.tracks,
-                urlProvider: environment.library.audioURL(for:)
+        if let trackFromLibrary {
+            nanosApp.player.play(
+                trackFromLibrary,
+                in: nanosApp.library.tracks,
+                urlProvider: nanosApp.library.audioURL(for:)
             )
-            self.pendingTrack = nil
+            self.trackFromLibrary = nil
         }
 
         applyTheme()
@@ -120,14 +148,14 @@ final class MainMenuViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        environment.library.onChange = nil
-        environment.player.onUpdate = nil
-        environment.player.onError = nil
+        nanosApp.library.onChange = nil
+        nanosApp.player.onUpdate = nil
+        nanosApp.player.onError = nil
     }
 
     func showNowPlaying(track: Track? = nil) {
         if let track {
-            pendingTrack = track
+            trackFromLibrary = track
         }
         returnModeAfterNowPlaying = .menu
         displayMode = .nowPlaying
@@ -138,7 +166,7 @@ final class MainMenuViewController: UIViewController {
 
     private func renderMenuMode() {
         displayMode = .menu
-        selectedIndex = mainMenuSelectedIndex
+        wheelIndex = savedMenuIndex
         headerLabel.text = "NANOS"
         nowPlayingContainer.isHidden = true
         menuTableView.isHidden = false
@@ -149,7 +177,7 @@ final class MainMenuViewController: UIViewController {
 
     private func renderSongsMode(resetSelection: Bool = true) {
         displayMode = .songs
-        if resetSelection { selectedIndex = 0 }
+        if resetSelection { wheelIndex = 0 }
         headerLabel.text = "Songs"
         nowPlayingContainer.isHidden = true
         menuTableView.isHidden = false
@@ -161,7 +189,7 @@ final class MainMenuViewController: UIViewController {
 
     private func renderPlaylistsMode(resetSelection: Bool = true) {
         displayMode = .playlists
-        if resetSelection { selectedIndex = 0 }
+        if resetSelection { wheelIndex = 0 }
         headerLabel.text = "Playlists"
         nowPlayingContainer.isHidden = true
         menuTableView.isHidden = false
@@ -172,12 +200,12 @@ final class MainMenuViewController: UIViewController {
     }
 
     private func renderPlaylistSongsMode(playlistID: UUID, resetSelection: Bool = true) {
-        guard let playlist = environment.library.playlist(withID: playlistID) else {
+        guard let playlist = nanosApp.library.playlist(withID: playlistID) else {
             renderPlaylistsMode()
             return
         }
         displayMode = .playlistSongs(playlistID)
-        if resetSelection { selectedIndex = 0 }
+        if resetSelection { wheelIndex = 0 }
         headerLabel.text = playlist.name
         nowPlayingContainer.isHidden = true
         menuTableView.isHidden = false
@@ -188,13 +216,39 @@ final class MainMenuViewController: UIViewController {
     }
 
     private func renderPlaylistEditorMode(playlistID: UUID, resetSelection: Bool = true) {
-        guard environment.library.playlist(withID: playlistID) != nil else {
+        guard nanosApp.library.playlist(withID: playlistID) != nil else {
             renderPlaylistsMode()
             return
         }
         displayMode = .playlistEditor(playlistID)
-        if resetSelection { selectedIndex = 0 }
+        if resetSelection { wheelIndex = 0 }
         headerLabel.text = "Add / Remove"
+        nowPlayingContainer.isHidden = true
+        menuTableView.isHidden = false
+        menuTableView.reloadData()
+        updateHeaderStatus()
+        clampSelection()
+        highlightSelectedRow(scroll: false)
+    }
+
+    private func renderAppearanceMode(resetSelection: Bool = true) {
+        displayMode = .appearance
+        if resetSelection {
+            wheelIndex = NanosTheme.allCases.firstIndex(of: NanosTheme.saved) ?? 0
+        }
+        headerLabel.text = "Appearance"
+        nowPlayingContainer.isHidden = true
+        menuTableView.isHidden = false
+        menuTableView.reloadData()
+        updateHeaderStatus()
+        clampSelection()
+        highlightSelectedRow(scroll: false)
+    }
+
+    private func renderAboutMode(resetSelection: Bool = true) {
+        displayMode = .about
+        if resetSelection { wheelIndex = 0 }
+        headerLabel.text = "About"
         nowPlayingContainer.isHidden = true
         menuTableView.isHidden = false
         menuTableView.reloadData()
@@ -224,6 +278,10 @@ final class MainMenuViewController: UIViewController {
             renderPlaylistSongsMode(playlistID: playlistID, resetSelection: false)
         case .playlistEditor(let playlistID):
             renderPlaylistEditorMode(playlistID: playlistID, resetSelection: false)
+        case .appearance:
+            renderAppearanceMode(resetSelection: false)
+        case .about:
+            renderAboutMode(resetSelection: false)
         case .nowPlaying:
             renderNowPlayingMode()
         }
@@ -232,16 +290,20 @@ final class MainMenuViewController: UIViewController {
     private func updateHeaderStatus() {
         switch displayMode {
         case .menu, .songs:
-            songCountLabel.text = countText(environment.library.tracks.count, singular: "song")
+            songCountLabel.text = countText(nanosApp.library.tracks.count, singular: "song")
         case .playlists:
-            songCountLabel.text = countText(environment.library.playlists.count, singular: "playlist")
+            songCountLabel.text = countText(nanosApp.library.playlists.count, singular: "playlist")
         case .playlistSongs(let playlistID):
-            let count = environment.library.playlist(withID: playlistID)
-                .map { environment.library.tracks(in: $0).count } ?? 0
+            let count = nanosApp.library.playlist(withID: playlistID)
+                .map { nanosApp.library.tracks(in: $0).count } ?? 0
             songCountLabel.text = countText(count, singular: "song")
         case .playlistEditor(let playlistID):
-            let count = environment.library.playlist(withID: playlistID)?.trackIDs.count ?? 0
+            let count = nanosApp.library.playlist(withID: playlistID)?.trackIDs.count ?? 0
             songCountLabel.text = "\(count) selected"
+        case .appearance:
+            songCountLabel.text = "\(NanosTheme.allCases.count) colors"
+        case .about:
+            songCountLabel.text = "Local only"
         case .nowPlaying:
             break
         }
@@ -252,13 +314,13 @@ final class MainMenuViewController: UIViewController {
     }
 
     private func updatePlaybackState() {
-        wheelView.isPlaying = environment.player.isPlaying
+        wheelView.isPlaying = nanosApp.player.isPlaying
     }
 
     private func updateNowPlayingDisplay() {
         guard isViewLoaded, displayMode == .nowPlaying else { return }
 
-        let track = environment.player.currentTrack ?? pendingTrack
+        let track = nanosApp.player.currentTrack ?? trackFromLibrary
         nowPlayingTitleLabel.text = track?.title ?? "Nothing Playing"
         nowPlayingArtistLabel.text = track?.artist ?? "Choose a song from Songs"
         if let track {
@@ -284,32 +346,27 @@ final class MainMenuViewController: UIViewController {
             nowPlayingArtworkView.backgroundColor = NanosTheme.saved.bodyColor
         }
 
-        let duration = environment.player.duration > 0
-            ? environment.player.duration
+        let duration = nanosApp.player.duration > 0
+            ? nanosApp.player.duration
             : (track?.duration ?? 0)
-        let progress = duration > 0 ? environment.player.elapsed / duration : 0
+        let progress = duration > 0 ? nanosApp.player.elapsed / duration : 0
         nowPlayingProgressView.progress = Float(min(max(progress, 0), 1))
         nowPlayingProgressView.progressTintColor = NanosTheme.saved.highlightColor
-        nowPlayingElapsedLabel.text = formatTime(environment.player.elapsed)
-        nowPlayingRemainingLabel.text = "-\(formatTime(max(duration - environment.player.elapsed, 0)))"
-        nowPlayingVolumeSlider.setValue(Float(environment.player.volume), animated: false)
+        nowPlayingElapsedLabel.text = formatTime(nanosApp.player.elapsed)
+        nowPlayingRemainingLabel.text = "-\(formatTime(max(duration - nanosApp.player.elapsed, 0)))"
+        nowPlayingVolumeSlider.setValue(Float(nanosApp.player.volume), animated: false)
         nowPlayingVolumeSlider.minimumTrackTintColor = NanosTheme.saved.highlightColor
         nowPlayingVolumeSlider.tintColor = NanosTheme.saved.highlightColor
 
         if track == nil {
             nowPlayingHintLabel.text = "MENU: Back"
-        } else if environment.player.isPlaying {
+        } else if nanosApp.player.isPlaying {
             nowPlayingHintLabel.text = "Playing • Wheel controls volume"
         } else {
             nowPlayingHintLabel.text = "Paused • Wheel controls volume"
         }
-        let volumePercent = Int((environment.player.volume * 100).rounded())
+        let volumePercent = Int((nanosApp.player.volume * 100).rounded())
         songCountLabel.text = "VOL \(volumePercent)%"
-    }
-
-    @objc private func volumeSliderChanged(_ slider: UISlider) {
-        environment.player.volume = Double(slider.value)
-        updateNowPlayingDisplay()
     }
 
     private func formatTime(_ seconds: Double) -> String {
@@ -336,10 +393,11 @@ final class MainMenuViewController: UIViewController {
 
     private func handleWheelRotation(_ direction: Int) {
         switch displayMode {
-        case .menu, .songs, .playlists, .playlistSongs(_), .playlistEditor(_):
+        case .menu, .songs, .playlists, .playlistSongs(_), .playlistEditor(_),
+             .appearance, .about:
             moveSelection(by: direction)
         case .nowPlaying:
-            environment.player.adjustVolume(by: Double(direction) * 0.05)
+            nanosApp.player.adjustVolume(by: Double(direction) * 0.05)
             updateNowPlayingDisplay()
         }
     }
@@ -349,34 +407,41 @@ final class MainMenuViewController: UIViewController {
         case .menu:
             activateSelection()
         case .songs:
-            playSelectedSong(at: selectedIndex, from: environment.library.tracks)
+            playSelectedSong(at: wheelIndex, from: nanosApp.library.tracks)
         case .playlists:
             activatePlaylistSelection()
         case .playlistSongs(let playlistID):
-            guard let playlist = environment.library.playlist(withID: playlistID) else { return }
-            if selectedIndex == 0 {
+            guard let playlist = nanosApp.library.playlist(withID: playlistID) else { return }
+            if wheelIndex == 0 {
                 renderPlaylistEditorMode(playlistID: playlistID)
             } else {
                 playSelectedSong(
-                    at: selectedIndex - 1,
-                    from: environment.library.tracks(in: playlist)
+                    at: wheelIndex - 1,
+                    from: nanosApp.library.tracks(in: playlist)
                 )
             }
         case .playlistEditor(let playlistID):
             toggleSelectedSong(in: playlistID)
+        case .appearance:
+            guard NanosTheme.allCases.indices.contains(wheelIndex) else { return }
+            NanosTheme.allCases[wheelIndex].save()
+            applyTheme()
+            updateHeaderStatus()
+        case .about:
+            break
         case .nowPlaying:
-            environment.player.togglePlayPause()
+            nanosApp.player.togglePlayPause()
         }
     }
 
     private func handleMenuButton() {
         switch displayMode {
         case .playlistSongs(_):
-            selectedIndex = playlistListSelectedIndex
+            wheelIndex = savedPlaylistIndex
             renderPlaylistsMode(resetSelection: false)
         case .playlistEditor(let playlistID):
             renderPlaylistSongsMode(playlistID: playlistID)
-        case .songs, .playlists:
+        case .songs, .playlists, .appearance, .about:
             renderMenuMode()
         case .nowPlaying:
             displayMode = returnModeAfterNowPlaying
@@ -389,18 +454,18 @@ final class MainMenuViewController: UIViewController {
     private func moveSelection(by direction: Int) {
         let count = currentRowCount
         guard count > 0 else { return }
-        selectedIndex = (selectedIndex + direction + count) % count
+        wheelIndex = (wheelIndex + direction + count) % count
         if displayMode == .menu {
-            mainMenuSelectedIndex = selectedIndex
+            savedMenuIndex = wheelIndex
         } else if displayMode == .playlists {
-            playlistListSelectedIndex = selectedIndex
+            savedPlaylistIndex = wheelIndex
         }
         highlightSelectedRow(scroll: true)
     }
 
     private func highlightSelectedRow(scroll: Bool) {
         guard currentRowCount > 0 else { return }
-        let indexPath = IndexPath(row: selectedIndex, section: 0)
+        let indexPath = IndexPath(row: wheelIndex, section: 0)
         menuTableView.selectRow(
             at: indexPath,
             animated: true,
@@ -409,43 +474,43 @@ final class MainMenuViewController: UIViewController {
     }
 
     private func activateSelection() {
-        guard menuItems.indices.contains(selectedIndex) else { return }
-        mainMenuSelectedIndex = selectedIndex
-        perform(menuItems[selectedIndex].action)
+        guard menuItems.indices.contains(wheelIndex) else { return }
+        savedMenuIndex = wheelIndex
+        perform(menuItems[wheelIndex].action)
     }
 
     private func activatePlaylistSelection() {
-        if selectedIndex == 0 {
+        if wheelIndex == 0 {
             presentNewPlaylistAlert()
             return
         }
-        let playlistIndex = selectedIndex - 1
-        guard environment.library.playlists.indices.contains(playlistIndex) else { return }
-        playlistListSelectedIndex = selectedIndex
-        renderPlaylistSongsMode(playlistID: environment.library.playlists[playlistIndex].id)
+        let playlistIndex = wheelIndex - 1
+        guard nanosApp.library.playlists.indices.contains(playlistIndex) else { return }
+        savedPlaylistIndex = wheelIndex
+        renderPlaylistSongsMode(playlistID: nanosApp.library.playlists[playlistIndex].id)
     }
 
     private func playSelectedSong(at index: Int, from tracks: [Track]) {
         guard tracks.indices.contains(index) else { return }
         let track = tracks[index]
         returnModeAfterNowPlaying = displayMode
-        environment.player.play(
+        nanosApp.player.play(
             track,
             in: tracks,
-            urlProvider: environment.library.audioURL(for:)
+            urlProvider: nanosApp.library.audioURL(for:)
         )
-        pendingTrack = nil
+        trackFromLibrary = nil
         renderNowPlayingMode()
     }
 
     private func toggleSelectedSong(in playlistID: UUID) {
-        guard let playlist = environment.library.playlist(withID: playlistID),
-              environment.library.tracks.indices.contains(selectedIndex) else { return }
-        let track = environment.library.tracks[selectedIndex]
-        environment.library.toggle(track, in: playlist)
+        guard let playlist = nanosApp.library.playlist(withID: playlistID),
+              nanosApp.library.tracks.indices.contains(wheelIndex) else { return }
+        let track = nanosApp.library.tracks[wheelIndex]
+        nanosApp.library.toggle(track, in: playlist)
         updateHeaderStatus()
         menuTableView.reloadRows(
-            at: [IndexPath(row: selectedIndex, section: 0)],
+            at: [IndexPath(row: wheelIndex, section: 0)],
             with: .none
         )
         highlightSelectedRow(scroll: false)
@@ -456,14 +521,18 @@ final class MainMenuViewController: UIViewController {
         case .menu:
             return menuItems.count
         case .songs:
-            return max(environment.library.tracks.count, 1)
+            return max(nanosApp.library.tracks.count, 1)
         case .playlists:
-            return environment.library.playlists.count + 1
+            return nanosApp.library.playlists.count + 1
         case .playlistSongs(let playlistID):
-            guard let playlist = environment.library.playlist(withID: playlistID) else { return 0 }
-            return environment.library.tracks(in: playlist).count + 1
+            guard let playlist = nanosApp.library.playlist(withID: playlistID) else { return 0 }
+            return nanosApp.library.tracks(in: playlist).count + 1
         case .playlistEditor(_):
-            return max(environment.library.tracks.count, 1)
+            return max(nanosApp.library.tracks.count, 1)
+        case .appearance:
+            return NanosTheme.allCases.count
+        case .about:
+            return aboutItems.count
         case .nowPlaying:
             return 0
         }
@@ -471,7 +540,7 @@ final class MainMenuViewController: UIViewController {
 
     private func clampSelection() {
         let count = currentRowCount
-        selectedIndex = count > 0 ? min(max(selectedIndex, 0), count - 1) : 0
+        wheelIndex = count > 0 ? min(max(wheelIndex, 0), count - 1) : 0
     }
 
     private func perform(_ action: MainMenuAction) {
@@ -485,12 +554,9 @@ final class MainMenuViewController: UIViewController {
         case .importSong:
             presentImporter()
         case .appearance:
-            presentAppearanceOptions()
+            renderAppearanceMode()
         case .about:
-            showAlert(
-                title: "About NANOS",
-                message: "NANOS is a local music-file player inspired by classic click-wheel players. It does not connect to a streaming account."
-            )
+            renderAboutMode()
         }
     }
 
@@ -509,14 +575,14 @@ final class MainMenuViewController: UIViewController {
         alert.addAction(UIAlertAction(title: "Create", style: .default) { [weak self, weak alert] _ in
             guard let self else { return }
             let name = alert?.textFields?.first?.text ?? ""
-            switch self.environment.library.createPlaylist(named: name) {
+            switch self.nanosApp.library.createPlaylist(named: name) {
             case .success(let playlist):
                 self.renderPlaylistsMode(resetSelection: false)
-                if let index = self.environment.library.playlists.firstIndex(where: {
+                if let index = self.nanosApp.library.playlists.firstIndex(where: {
                     $0.id == playlist.id
                 }) {
-                    self.selectedIndex = index + 1
-                    self.playlistListSelectedIndex = self.selectedIndex
+                    self.wheelIndex = index + 1
+                    self.savedPlaylistIndex = self.wheelIndex
                     self.highlightSelectedRow(scroll: true)
                 }
             case .failure(let error):
@@ -543,7 +609,7 @@ final class MainMenuViewController: UIViewController {
         alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self, weak alert] _ in
             guard let self else { return }
             let name = alert?.textFields?.first?.text ?? ""
-            if case .failure(let error) = self.environment.library.rename(playlist, to: name) {
+            if case .failure(let error) = self.nanosApp.library.rename(playlist, to: name) {
                 DispatchQueue.main.async {
                     self.showAlert(title: "Could Not Rename Playlist", message: error.localizedDescription)
                 }
@@ -562,15 +628,15 @@ final class MainMenuViewController: UIViewController {
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self else { return }
 
-            self.environment.library.delete(playlist)
+            self.nanosApp.library.delete(playlist)
 
             // Keep the click-wheel selection valid and refresh this screen
             // immediately instead of waiting for the user to leave and return.
-            self.playlistListSelectedIndex = min(
-                self.playlistListSelectedIndex,
-                self.environment.library.playlists.count
+            self.savedPlaylistIndex = min(
+                self.savedPlaylistIndex,
+                self.nanosApp.library.playlists.count
             )
-            self.selectedIndex = self.playlistListSelectedIndex
+            self.wheelIndex = self.savedPlaylistIndex
             self.renderPlaylistsMode(resetSelection: false)
         })
         present(alert, animated: true)
@@ -581,23 +647,6 @@ final class MainMenuViewController: UIViewController {
         picker.delegate = self
         picker.allowsMultipleSelection = false
         present(picker, animated: true)
-    }
-
-    private func presentAppearanceOptions() {
-        let alert = UIAlertController(
-            title: "Appearance",
-            message: "Choose a NANOS color.",
-            preferredStyle: .actionSheet
-        )
-        NanosTheme.allCases.forEach { theme in
-            alert.addAction(UIAlertAction(title: theme.rawValue, style: .default) { [weak self] _ in
-                theme.save()
-                self?.applyTheme()
-            })
-        }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.popoverPresentationController?.sourceView = wheelView
-        present(alert, animated: true)
     }
 
     private func showAlert(title: String, message: String) {
@@ -628,7 +677,7 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
             cell.accessoryType = item.action.showsDisclosure ? .disclosureIndicator : .none
 
         case .songs:
-            let tracks = environment.library.tracks
+            let tracks = nanosApp.library.tracks
             if tracks.indices.contains(indexPath.row) {
                 configure(configuration: &configuration, for: tracks[indexPath.row])
                 cell.accessoryType = .disclosureIndicator
@@ -645,8 +694,8 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
                 configuration.secondaryText = "Create a list for your files"
                 configuration.image = UIImage(systemName: "plus.circle")
             } else {
-                let playlist = environment.library.playlists[indexPath.row - 1]
-                let count = environment.library.tracks(in: playlist).count
+                let playlist = nanosApp.library.playlists[indexPath.row - 1]
+                let count = nanosApp.library.tracks(in: playlist).count
                 configuration.text = playlist.name
                 configuration.secondaryText = countText(count, singular: "song")
                 configuration.image = UIImage(systemName: "music.note.house")
@@ -660,8 +709,8 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
                 configuration.image = UIImage(systemName: "text.badge.plus")
                 cell.accessoryType = .disclosureIndicator
             } else {
-                let tracks = environment.library.playlist(withID: playlistID)
-                    .map { environment.library.tracks(in: $0) } ?? []
+                let tracks = nanosApp.library.playlist(withID: playlistID)
+                    .map { nanosApp.library.tracks(in: $0) } ?? []
                 let trackIndex = indexPath.row - 1
                 if tracks.indices.contains(trackIndex) {
                     configure(configuration: &configuration, for: tracks[trackIndex])
@@ -670,12 +719,12 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
             }
 
         case .playlistEditor(let playlistID):
-            let tracks = environment.library.tracks
+            let tracks = nanosApp.library.tracks
             if tracks.indices.contains(indexPath.row),
-               let playlist = environment.library.playlist(withID: playlistID) {
+               let playlist = nanosApp.library.playlist(withID: playlistID) {
                 let track = tracks[indexPath.row]
                 configure(configuration: &configuration, for: track)
-                cell.accessoryType = environment.library.contains(track, in: playlist)
+                cell.accessoryType = nanosApp.library.contains(track, in: playlist)
                     ? .checkmark
                     : .none
             } else {
@@ -685,11 +734,34 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
                 cell.selectionStyle = .none
             }
 
+        case .appearance:
+            let themes = NanosTheme.allCases
+            if themes.indices.contains(indexPath.row) {
+                let theme = themes[indexPath.row]
+                configuration.text = theme.rawValue
+                configuration.secondaryText = theme == NanosTheme.saved ? "Current color" : nil
+                configuration.image = UIImage(systemName: "circle.fill")
+                cell.accessoryType = theme == NanosTheme.saved ? .checkmark : .none
+            }
+
+        case .about:
+            if aboutItems.indices.contains(indexPath.row) {
+                let item = aboutItems[indexPath.row]
+                configuration.text = item.title
+                configuration.secondaryText = item.subtitle
+                configuration.image = UIImage(systemName: item.iconName)
+            }
+
         case .nowPlaying:
             break
         }
 
-        configuration.imageProperties.tintColor = NanosTheme.saved.highlightColor
+        if displayMode == .appearance,
+           NanosTheme.allCases.indices.contains(indexPath.row) {
+            configuration.imageProperties.tintColor = NanosTheme.allCases[indexPath.row].bodyColor
+        } else {
+            configuration.imageProperties.tintColor = NanosTheme.saved.highlightColor
+        }
         cell.contentConfiguration = configuration
 
         let selectedBackground = UIView()
@@ -698,14 +770,14 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
         return cell
     }
 
+    func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
+        false
+    }
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        selectedIndex = indexPath.row
-        if displayMode == .menu {
-            mainMenuSelectedIndex = selectedIndex
-        } else if displayMode == .playlists {
-            playlistListSelectedIndex = selectedIndex
-        }
-        handleCenterButton()
+        // The upper display behaves like a non-touch click-wheel player.
+        // Direct row taps never activate an item; the wheel and center button do.
+        highlightSelectedRow(scroll: false)
     }
 
     func tableView(
@@ -715,8 +787,8 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
         switch displayMode {
         case .playlists where indexPath.row > 0:
             let playlistIndex = indexPath.row - 1
-            guard environment.library.playlists.indices.contains(playlistIndex) else { return nil }
-            let playlist = environment.library.playlists[playlistIndex]
+            guard nanosApp.library.playlists.indices.contains(playlistIndex) else { return nil }
+            let playlist = nanosApp.library.playlists[playlistIndex]
 
             let deleteAction = UIContextualAction(
                 style: .destructive,
@@ -736,8 +808,8 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
             return UISwipeActionsConfiguration(actions: [deleteAction, renameAction])
 
         case .playlistSongs(let playlistID) where indexPath.row > 0:
-            guard let playlist = environment.library.playlist(withID: playlistID) else { return nil }
-            let tracks = environment.library.tracks(in: playlist)
+            guard let playlist = nanosApp.library.playlist(withID: playlistID) else { return nil }
+            let tracks = nanosApp.library.tracks(in: playlist)
             let trackIndex = indexPath.row - 1
             guard tracks.indices.contains(trackIndex) else { return nil }
             let track = tracks[trackIndex]
@@ -745,7 +817,7 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
                 style: .destructive,
                 title: "Remove"
             ) { [weak self] _, _, done in
-                self?.environment.library.remove(track, from: playlist)
+                self?.nanosApp.library.remove(track, from: playlist)
                 done(true)
             }
             return UISwipeActionsConfiguration(actions: [removeAction])
@@ -773,7 +845,7 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
 extension MainMenuViewController: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
-        switch environment.library.importAudio(from: url) {
+        switch nanosApp.library.importAudio(from: url) {
         case .success(let track):
             TrackSetupCoordinator.presentChoice(for: track, from: self)
         case .failure(let error):
@@ -788,6 +860,12 @@ private struct MainMenuItem {
     let action: MainMenuAction
 }
 
+private struct AboutItem {
+    let title: String
+    let subtitle: String
+    let iconName: String
+}
+
 private enum MainMenuAction {
     case songs
     case playlists
@@ -798,9 +876,9 @@ private enum MainMenuAction {
 
     var showsDisclosure: Bool {
         switch self {
-        case .songs, .playlists, .nowPlaying:
+        case .songs, .playlists, .nowPlaying, .appearance, .about:
             return true
-        case .importSong, .appearance, .about:
+        case .importSong:
             return false
         }
     }
@@ -812,5 +890,7 @@ private enum PlayerDisplayMode: Equatable {
     case playlists
     case playlistSongs(UUID)
     case playlistEditor(UUID)
+    case appearance
+    case about
     case nowPlaying
 }

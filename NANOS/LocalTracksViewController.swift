@@ -1,11 +1,12 @@
 import UniformTypeIdentifiers
 import UIKit
 
+// The Library tab handles editing and file-level actions.
 final class LocalTracksViewController: UIViewController {
     @IBOutlet private weak var tableView: UITableView!
     @IBOutlet private weak var emptyLabel: UILabel!
 
-    private let environment = AppEnvironment.shared
+    private let nanosApp = AppEnvironment.shared
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -23,7 +24,7 @@ final class LocalTracksViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        environment.library.onChange = { [weak self] in
+        nanosApp.library.onChange = { [weak self] in
             DispatchQueue.main.async {
                 self?.reloadLibrary()
             }
@@ -33,7 +34,7 @@ final class LocalTracksViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        environment.library.onChange = nil
+        nanosApp.library.onChange = nil
     }
 
     @objc private func addSong() {
@@ -45,7 +46,7 @@ final class LocalTracksViewController: UIViewController {
 
     private func reloadLibrary() {
         tableView.reloadData()
-        emptyLabel.isHidden = !environment.library.tracks.isEmpty
+        emptyLabel.isHidden = !nanosApp.library.tracks.isEmpty
     }
 
     private func edit(_ track: Track) {
@@ -55,7 +56,7 @@ final class LocalTracksViewController: UIViewController {
     private func toggleFavorite(_ track: Track) {
         var updatedTrack = track
         updatedTrack.isFavorite.toggle()
-        environment.library.update(updatedTrack)
+        nanosApp.library.update(updatedTrack)
     }
 
     private func confirmDelete(_ track: Track) {
@@ -67,8 +68,8 @@ final class LocalTracksViewController: UIViewController {
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self else { return }
-            self.environment.player.stopIfPlaying(track)
-            if case .failure(let error) = self.environment.library.delete(track) {
+            self.nanosApp.player.stopIfPlaying(track)
+            if case .failure(let error) = self.nanosApp.library.delete(track) {
                 self.showAlert(title: "Could Not Delete", message: error.localizedDescription)
             }
         })
@@ -76,7 +77,7 @@ final class LocalTracksViewController: UIViewController {
     }
 
     private func presentPlaylistOptions(for track: Track) {
-        let message = environment.library.playlists.isEmpty
+        let message = nanosApp.library.playlists.isEmpty
             ? "Create a playlist first."
             : "Tap a playlist to add or remove this song."
         let alert = UIAlertController(
@@ -85,13 +86,13 @@ final class LocalTracksViewController: UIViewController {
             preferredStyle: .actionSheet
         )
 
-        for playlist in environment.library.playlists {
-            let isIncluded = environment.library.contains(track, in: playlist)
+        for playlist in nanosApp.library.playlists {
+            let isIncluded = nanosApp.library.contains(track, in: playlist)
             let actionTitle = isIncluded
                 ? "Remove from \(playlist.name)"
                 : "Add to \(playlist.name)"
             alert.addAction(UIAlertAction(title: actionTitle, style: .default) { [weak self] _ in
-                self?.environment.library.toggle(track, in: playlist)
+                self?.nanosApp.library.toggle(track, in: playlist)
             })
         }
 
@@ -118,9 +119,9 @@ final class LocalTracksViewController: UIViewController {
         alert.addAction(UIAlertAction(title: "Create", style: .default) { [weak self, weak alert] _ in
             guard let self else { return }
             let name = alert?.textFields?.first?.text ?? ""
-            switch self.environment.library.createPlaylist(named: name) {
+            switch self.nanosApp.library.createPlaylist(named: name) {
             case .success(let playlist):
-                self.environment.library.add(track, to: playlist)
+                self.nanosApp.library.add(track, to: playlist)
             case .failure(let error):
                 DispatchQueue.main.async {
                     self.showAlert(title: "Could Not Create Playlist", message: error.localizedDescription)
@@ -139,14 +140,14 @@ final class LocalTracksViewController: UIViewController {
 
 extension LocalTracksViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        environment.library.tracks.count
+        nanosApp.library.tracks.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let identifier = "LocalTrackCell"
         let cell = tableView.dequeueReusableCell(withIdentifier: identifier)
             ?? UITableViewCell(style: .subtitle, reuseIdentifier: identifier)
-        let track = environment.library.tracks[indexPath.row]
+        let track = nanosApp.library.tracks[indexPath.row]
         var configuration = cell.defaultContentConfiguration()
         configuration.text = track.title
         let details = [track.artist, track.album, track.genre]
@@ -167,7 +168,7 @@ extension LocalTracksViewController: UITableViewDataSource, UITableViewDelegate 
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        let selectedTrack = environment.library.tracks[indexPath.row]
+        let selectedTrack = nanosApp.library.tracks[indexPath.row]
         guard let tabBarController,
               let playerNavigation = tabBarController.viewControllers?.first as? UINavigationController,
               let mainMenu = playerNavigation.viewControllers.first as? MainMenuViewController else {
@@ -182,7 +183,7 @@ extension LocalTracksViewController: UITableViewDataSource, UITableViewDelegate 
         _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        let track = environment.library.tracks[indexPath.row]
+        let track = nanosApp.library.tracks[indexPath.row]
         let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, done in
             self?.confirmDelete(track)
             done(true)
@@ -205,7 +206,7 @@ extension LocalTracksViewController: UITableViewDataSource, UITableViewDelegate 
         _ tableView: UITableView,
         leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        let track = environment.library.tracks[indexPath.row]
+        let track = nanosApp.library.tracks[indexPath.row]
         let playlistAction = UIContextualAction(
             style: .normal,
             title: "Playlists"
@@ -224,7 +225,7 @@ extension LocalTracksViewController: UITableViewDataSource, UITableViewDelegate 
 extension LocalTracksViewController: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
-        switch environment.library.importAudio(from: url) {
+        switch nanosApp.library.importAudio(from: url) {
         case .success(let track):
             TrackSetupCoordinator.presentChoice(for: track, from: self)
         case .failure(let error):

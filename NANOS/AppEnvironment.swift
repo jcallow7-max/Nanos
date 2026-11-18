@@ -1,7 +1,6 @@
 import Foundation
 
-/// One shared place for the local library and audio player.
-/// Both tabs can access the same state without duplicating it.
+// Both tabs use the same library, player, and search service.
 final class AppEnvironment {
     static let shared = AppEnvironment()
 

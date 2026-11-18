@@ -8,9 +8,7 @@ enum CatalogSearchError: LocalizedError {
     }
 }
 
-/// Searches both sources every time. MusicBrainz is not only used when iTunes
-/// returns zero rows, because an unrelated iTunes result should not hide a
-/// better underground-music match.
+// Search both catalogs so a weak iTunes result does not hide a better match.
 final class CatalogSearchService: MusicSearching {
     private let iTunesService: MusicSearching
     private let musicBrainzService: MusicSearching

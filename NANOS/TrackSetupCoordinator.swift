@@ -1,9 +1,8 @@
 import UIKit
 
-/// Keeps the post-import choice consistent whether a song is added from
-/// the click-wheel screen or from the Library tab.
+// Keeps the import setup flow the same from either tab.
 enum TrackSetupCoordinator {
-    private static let environment = AppEnvironment.shared
+    private static let nanosApp = AppEnvironment.shared
 
     static func presentChoice(for track: Track, from presenter: UIViewController) {
         let alert = UIAlertController(
@@ -19,14 +18,14 @@ enum TrackSetupCoordinator {
             originalTrack.catalogIdentifier = nil
             originalTrack.catalogSource = nil
             originalTrack.catalogURL = nil
-            environment.library.update(originalTrack)
+            nanosApp.library.update(originalTrack)
             presentEditor(for: originalTrack, from: presenter)
         })
 
         alert.addAction(UIAlertAction(title: TrackKind.existing.displayName, style: .default) { _ in
             var existingTrack = track
             existingTrack.kind = .existing
-            environment.library.update(existingTrack)
+            nanosApp.library.update(existingTrack)
             presentCatalogMatch(for: existingTrack, from: presenter)
         })
 
@@ -42,10 +41,10 @@ enum TrackSetupCoordinator {
 
         editor.track = track
         editor.onSave = { updatedTrack in
-            environment.library.update(updatedTrack)
-            environment.player.refreshTrack(
+            nanosApp.library.update(updatedTrack)
+            nanosApp.player.refreshTrack(
                 updatedTrack,
-                queue: environment.library.tracks
+                queue: nanosApp.library.tracks
             )
             presenter.tabBarController?.selectedIndex = 1
         }
@@ -67,10 +66,10 @@ enum TrackSetupCoordinator {
             if let onLinked {
                 onLinked(linkedTrack)
             } else {
-                environment.library.update(linkedTrack)
-                environment.player.refreshTrack(
+                nanosApp.library.update(linkedTrack)
+                nanosApp.player.refreshTrack(
                     linkedTrack,
-                    queue: environment.library.tracks
+                    queue: nanosApp.library.tracks
                 )
                 presenter.tabBarController?.selectedIndex = 1
             }

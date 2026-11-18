@@ -29,11 +29,11 @@ Also prepare one square image in Photos for the original song's artwork. Before 
 
 ## 0:25–1:15 — Main Interface, Songs, and Playlists
 
-**Show:** Rotate the wheel, open Songs, scroll, and play the original demo with the center button. Press MENU, open the Demo Day playlist, briefly open Add / Remove Songs, then return to its song queue.
+**Show:** Rotate the wheel, open Songs, scroll, and play the original demo with the center button. Press MENU, open the Demo Day playlist, briefly open Add / Remove Songs, then return to its song queue. If time allows, briefly open Appearance inside the display and return with MENU.
 
 **Say:**
 
-“The phone itself is the player. Songs and Playlists stay inside the upper display instead of opening another full-screen list. The wheel highlights rows and the center button selects them. Playlists store Track IDs without copying audio and become their own playback queues.”
+“The phone itself is the player. Songs, Playlists, Appearance, and About stay inside the upper display instead of opening separate screens or popups. The display rows ignore direct taps, so the wheel highlights them and the center button selects them. Playlists store Track IDs without copying audio and become their own playback queues.”
 
 **Show:** Open Now Playing, pause and resume, change volume, and briefly show Control Center or the Lock Screen.
 
@@ -73,7 +73,7 @@ MusicSearching is my custom protocol. Its completion closure escapes because URL
 
 **Say:**
 
-“The hardest part was making the wheel behave like a real control while the same small display switches between menus, songs, playlists, and Now Playing.
+“The hardest part was making the wheel behave like a real control while the same small display switches between menus, songs, playlists, Appearance, About, and Now Playing.
 
 Next I would add shuffle, repeat, and manual playlist ordering. I would also add non-destructive speed and pitch controls so a user could preview a demo faster, slower, higher, or lower without changing the original file.”
 

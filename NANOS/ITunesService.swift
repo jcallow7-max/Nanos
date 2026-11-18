@@ -89,8 +89,7 @@ enum MusicSearchError: LocalizedError {
     }
 }
 
-/// A custom protocol makes the networking layer replaceable and testable.
-/// It also demonstrates protocol use beyond UITableView protocols.
+// This custom protocol lets both catalog services use the same search method.
 protocol MusicSearching {
     func search(
         term: String,
@@ -109,6 +108,7 @@ final class ITunesService: MusicSearching {
         term: String,
         completion: @escaping (Result<[RemoteSong], Error>) -> Void
     ) {
+        // The escaping closure returns after URLSession finishes the request.
         var components = URLComponents(string: "https://itunes.apple.com/search")
         components?.queryItems = [
             URLQueryItem(name: "term", value: term),

@@ -1,5 +1,6 @@
 import UIKit
 
+// Storyboard-based playback controls kept for the full UIKit flow.
 final class NowPlayingViewController: UIViewController {
     @IBOutlet private weak var artworkImageView: UIImageView!
     @IBOutlet private weak var titleLabel: UILabel!
@@ -15,7 +16,7 @@ final class NowPlayingViewController: UIViewController {
 
     var track: Track?
 
-    private let environment = AppEnvironment.shared
+    private let nanosApp = AppEnvironment.shared
     private var shouldStartTrack = true
 
     override func viewDidLoad() {
@@ -29,29 +30,29 @@ final class NowPlayingViewController: UIViewController {
         playPauseButton.addTarget(self, action: #selector(playPauseTapped), for: .touchUpInside)
         nextButton.addTarget(self, action: #selector(nextTapped), for: .touchUpInside)
         volumeSlider.addTarget(self, action: #selector(volumeChanged), for: .valueChanged)
-        volumeSlider.value = Float(environment.player.volume)
+        volumeSlider.value = Float(nanosApp.player.volume)
         configureButtonImages()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        environment.player.onUpdate = { [weak self] in
+        nanosApp.player.onUpdate = { [weak self] in
             DispatchQueue.main.async {
                 self?.updateInterface()
             }
         }
-        environment.player.onError = { [weak self] message in
+        nanosApp.player.onError = { [weak self] message in
             DispatchQueue.main.async {
                 self?.showAlert(title: "Playback Error", message: message)
             }
         }
 
         if shouldStartTrack, let track,
-           environment.player.currentTrack?.id != track.id {
-            environment.player.play(
+           nanosApp.player.currentTrack?.id != track.id {
+            nanosApp.player.play(
                 track,
-                in: environment.library.tracks,
-                urlProvider: environment.library.audioURL(for:)
+                in: nanosApp.library.tracks,
+                urlProvider: nanosApp.library.audioURL(for:)
             )
         }
         shouldStartTrack = false
@@ -60,40 +61,40 @@ final class NowPlayingViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        environment.player.onUpdate = nil
-        environment.player.onError = nil
+        nanosApp.player.onUpdate = nil
+        nanosApp.player.onError = nil
     }
 
     @objc private func previousTapped() {
-        environment.player.previous()
+        nanosApp.player.previous()
     }
 
     @objc private func playPauseTapped() {
-        if environment.player.currentTrack == nil, let firstTrack = environment.library.tracks.first {
-            environment.player.play(
+        if nanosApp.player.currentTrack == nil, let firstTrack = nanosApp.library.tracks.first {
+            nanosApp.player.play(
                 firstTrack,
-                in: environment.library.tracks,
-                urlProvider: environment.library.audioURL(for:)
+                in: nanosApp.library.tracks,
+                urlProvider: nanosApp.library.audioURL(for:)
             )
         } else {
-            environment.player.togglePlayPause()
+            nanosApp.player.togglePlayPause()
         }
     }
 
     @objc private func nextTapped() {
-        environment.player.next()
+        nanosApp.player.next()
     }
 
     @objc private func progressChanged() {
-        environment.player.seek(to: Double(progressSlider.value))
+        nanosApp.player.seek(to: Double(progressSlider.value))
     }
 
     @objc private func volumeChanged() {
-        environment.player.volume = Double(volumeSlider.value)
+        nanosApp.player.volume = Double(volumeSlider.value)
     }
 
     private func updateInterface() {
-        let currentTrack = environment.player.currentTrack ?? track
+        let currentTrack = nanosApp.player.currentTrack ?? track
         let hasTrack = currentTrack != nil
         titleLabel.text = currentTrack?.title ?? "Nothing Playing"
         artistLabel.text = currentTrack?.artist ?? "Import a song to begin"
@@ -110,24 +111,24 @@ final class NowPlayingViewController: UIViewController {
             artworkImageView.backgroundColor = NanosTheme.saved.bodyColor
         }
 
-        let duration = environment.player.duration > 0
-            ? environment.player.duration
+        let duration = nanosApp.player.duration > 0
+            ? nanosApp.player.duration
             : (currentTrack?.duration ?? 0)
         progressSlider.minimumValue = 0
         progressSlider.maximumValue = Float(max(duration, 1))
-        progressSlider.value = Float(environment.player.elapsed)
-        progressSlider.isEnabled = environment.player.currentTrack != nil
-        elapsedLabel.text = formatTime(environment.player.elapsed)
-        remainingLabel.text = "-\(formatTime(max(duration - environment.player.elapsed, 0)))"
+        progressSlider.value = Float(nanosApp.player.elapsed)
+        progressSlider.isEnabled = nanosApp.player.currentTrack != nil
+        elapsedLabel.text = formatTime(nanosApp.player.elapsed)
+        remainingLabel.text = "-\(formatTime(max(duration - nanosApp.player.elapsed, 0)))"
         previousButton.isEnabled = hasTrack
-        playPauseButton.isEnabled = hasTrack || !environment.library.tracks.isEmpty
+        playPauseButton.isEnabled = hasTrack || !nanosApp.library.tracks.isEmpty
         nextButton.isEnabled = hasTrack
         configureButtonImages()
     }
 
     private func configureButtonImages() {
         previousButton.setImage(UIImage(systemName: "backward.end.fill"), for: .normal)
-        let playImage = environment.player.isPlaying ? "pause.circle.fill" : "play.circle.fill"
+        let playImage = nanosApp.player.isPlaying ? "pause.circle.fill" : "play.circle.fill"
         playPauseButton.setImage(UIImage(systemName: playImage), for: .normal)
         nextButton.setImage(UIImage(systemName: "forward.end.fill"), for: .normal)
         [previousButton, playPauseButton, nextButton].forEach {
