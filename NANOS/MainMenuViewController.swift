@@ -560,7 +560,18 @@ final class MainMenuViewController: UIViewController {
         )
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
-            self?.environment.library.delete(playlist)
+            guard let self else { return }
+
+            self.environment.library.delete(playlist)
+
+            // Keep the click-wheel selection valid and refresh this screen
+            // immediately instead of waiting for the user to leave and return.
+            self.playlistListSelectedIndex = min(
+                self.playlistListSelectedIndex,
+                self.environment.library.playlists.count
+            )
+            self.selectedIndex = self.playlistListSelectedIndex
+            self.renderPlaylistsMode(resetSelection: false)
         })
         present(alert, animated: true)
     }

@@ -54,7 +54,8 @@ Do this once, in order, before recording.
 - [ ] Return to Player, open the playlist, and confirm both songs appear inside the nano display.
 - [ ] Play one and confirm previous / next stay inside that playlist queue.
 - [ ] Swipe a playlist to test Rename, then swipe one playlist song to test Remove.
-- [ ] Delete only a spare playlist and confirm its audio files remain in Songs and Library.
+- [ ] Delete only a spare playlist and confirm it disappears immediately without leaving the screen.
+- [ ] Confirm the deleted playlist's audio files remain in Songs and Library.
 - [ ] Close and relaunch NANOS and confirm the playlist and membership return.
 
 ## 6. Playback
