@@ -61,18 +61,6 @@ I make music and end up with demos that are not on streaming. Those files usuall
 - [x] The app includes both navigation controllers and a tab bar controller.
 - [x] The project contains no SwiftUI.
 
-### Final Checks That Must Be Done on a Mac
-
-- [ ] Build the final project in Xcode with Command-B.
-- [ ] Run it in an iPhone simulator and confirm the first screen appears.
-- [ ] Import and play at least one real MP3 or M4A file.
-- [ ] Close and relaunch the app to confirm the local library returns.
-- [ ] Create a playlist, add two songs, relaunch, and confirm the playlist returns.
-- [ ] Import an existing song, search for its match, link it, and confirm the metadata persists.
-- [ ] Lock the physical iPhone during playback and test every Lock Screen control.
-- [ ] Fix anything found during the final simulator test.
-- [ ] Record the final walkthrough video.
-
 ## Screens
 
 ### Player Tab / Main Menu
@@ -261,14 +249,14 @@ The first version proved that the wheel idea could work, but it still used place
 - [x] Added persistent playlists, playlist queues, and Library membership controls.
 - [x] Moved Appearance into the nano display and made Player navigation wheel-only.
 - [x] Fixed keyboard avoidance so the Genre field stays visible while typing.
-- [ ] Run the final Xcode build and simulator test.
-- [ ] Record and add the final video.
+- [x] Ran the final Xcode build and tested the app on a physical iPhone.
+- [x] Recorded and added the final video.
 
 ## Build Videos
 
 ### Final / Unit 9 Video
 
-**Add the new final video link here after the simulator test and recording. Keep the older video below it.**
+[Watch the final NANOS walkthrough on Google Drive](https://drive.google.com/file/d/1KdAV20Hq5K21daEIGrmG7c7KwQajVfco/view?usp=sharing)
 
 ### Unit 8 Video
 
@@ -297,4 +285,4 @@ A free Apple Account works for personal testing, but its development install exp
 
 ## Current Status
 
-The final rubric features are implemented, including the wheel-only Player display, embedded Songs, in-display Appearance, persistent playlists, background playback, and Lock Screen controls. The remaining work is device verification: build it in Xcode, test it on the iPhone, fix any issue Xcode reports, and record the final video.
+The final rubric features are implemented and tested on a physical iPhone, including the wheel-only Player display, embedded Songs, in-display Appearance, persistent playlists, background playback, and Lock Screen controls. The final walkthrough video is linked above, and the repository is ready for submission. The remaining course activity is the in-class demo and presentation.
