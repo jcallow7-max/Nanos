@@ -33,39 +33,8 @@ final class MainMenuViewController: UIViewController {
         MainMenuItem(title: "Playlists", iconName: "music.note.house", action: .playlists),
         MainMenuItem(title: "Now Playing", iconName: "play.circle", action: .nowPlaying),
         MainMenuItem(title: "Import Song", iconName: "square.and.arrow.down", action: .importSong),
-        MainMenuItem(title: "Appearance", iconName: "paintpalette", action: .appearance),
-        MainMenuItem(title: "About", iconName: "info.circle", action: .about)
+        MainMenuItem(title: "Appearance", iconName: "paintpalette", action: .appearance)
     ]
-
-    private var aboutItems: [AboutItem] {
-        [
-            AboutItem(
-                title: "NANOS",
-                subtitle: "Local music-file player",
-                iconName: "info.circle.fill"
-            ),
-            AboutItem(
-                title: "Songs",
-                subtitle: countText(nanosApp.library.tracks.count, singular: "stored song"),
-                iconName: "music.note"
-            ),
-            AboutItem(
-                title: "Playlists",
-                subtitle: countText(nanosApp.library.playlists.count, singular: "saved playlist"),
-                iconName: "music.note.house"
-            ),
-            AboutItem(
-                title: "Playback",
-                subtitle: "Imported local audio only",
-                iconName: "internaldrive"
-            ),
-            AboutItem(
-                title: "Version",
-                subtitle: "1.0",
-                iconName: "number"
-            )
-        ]
-    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -245,18 +214,6 @@ final class MainMenuViewController: UIViewController {
         highlightSelectedRow(scroll: false)
     }
 
-    private func renderAboutMode(resetSelection: Bool = true) {
-        displayMode = .about
-        if resetSelection { wheelIndex = 0 }
-        headerLabel.text = "About"
-        nowPlayingContainer.isHidden = true
-        menuTableView.isHidden = false
-        menuTableView.reloadData()
-        updateHeaderStatus()
-        clampSelection()
-        highlightSelectedRow(scroll: false)
-    }
-
     private func renderNowPlayingMode() {
         displayMode = .nowPlaying
         headerLabel.text = "Now Playing"
@@ -280,8 +237,6 @@ final class MainMenuViewController: UIViewController {
             renderPlaylistEditorMode(playlistID: playlistID, resetSelection: false)
         case .appearance:
             renderAppearanceMode(resetSelection: false)
-        case .about:
-            renderAboutMode(resetSelection: false)
         case .nowPlaying:
             renderNowPlayingMode()
         }
@@ -302,8 +257,6 @@ final class MainMenuViewController: UIViewController {
             songCountLabel.text = "\(count) selected"
         case .appearance:
             songCountLabel.text = "\(NanosTheme.allCases.count) colors"
-        case .about:
-            songCountLabel.text = "Local only"
         case .nowPlaying:
             break
         }
@@ -394,7 +347,7 @@ final class MainMenuViewController: UIViewController {
     private func handleWheelRotation(_ direction: Int) {
         switch displayMode {
         case .menu, .songs, .playlists, .playlistSongs(_), .playlistEditor(_),
-             .appearance, .about:
+             .appearance:
             moveSelection(by: direction)
         case .nowPlaying:
             nanosApp.player.adjustVolume(by: Double(direction) * 0.05)
@@ -427,8 +380,6 @@ final class MainMenuViewController: UIViewController {
             NanosTheme.allCases[wheelIndex].save()
             applyTheme()
             updateHeaderStatus()
-        case .about:
-            break
         case .nowPlaying:
             nanosApp.player.togglePlayPause()
         }
@@ -441,7 +392,7 @@ final class MainMenuViewController: UIViewController {
             renderPlaylistsMode(resetSelection: false)
         case .playlistEditor(let playlistID):
             renderPlaylistSongsMode(playlistID: playlistID)
-        case .songs, .playlists, .appearance, .about:
+        case .songs, .playlists, .appearance:
             renderMenuMode()
         case .nowPlaying:
             displayMode = returnModeAfterNowPlaying
@@ -531,8 +482,6 @@ final class MainMenuViewController: UIViewController {
             return max(nanosApp.library.tracks.count, 1)
         case .appearance:
             return NanosTheme.allCases.count
-        case .about:
-            return aboutItems.count
         case .nowPlaying:
             return 0
         }
@@ -555,8 +504,6 @@ final class MainMenuViewController: UIViewController {
             presentImporter()
         case .appearance:
             renderAppearanceMode()
-        case .about:
-            renderAboutMode()
         }
     }
 
@@ -744,14 +691,6 @@ extension MainMenuViewController: UITableViewDataSource, UITableViewDelegate {
                 cell.accessoryType = theme == NanosTheme.saved ? .checkmark : .none
             }
 
-        case .about:
-            if aboutItems.indices.contains(indexPath.row) {
-                let item = aboutItems[indexPath.row]
-                configuration.text = item.title
-                configuration.secondaryText = item.subtitle
-                configuration.image = UIImage(systemName: item.iconName)
-            }
-
         case .nowPlaying:
             break
         }
@@ -860,23 +799,16 @@ private struct MainMenuItem {
     let action: MainMenuAction
 }
 
-private struct AboutItem {
-    let title: String
-    let subtitle: String
-    let iconName: String
-}
-
 private enum MainMenuAction {
     case songs
     case playlists
     case nowPlaying
     case importSong
     case appearance
-    case about
 
     var showsDisclosure: Bool {
         switch self {
-        case .songs, .playlists, .nowPlaying, .appearance, .about:
+        case .songs, .playlists, .nowPlaying, .appearance:
             return true
         case .importSong:
             return false
@@ -891,6 +823,5 @@ private enum PlayerDisplayMode: Equatable {
     case playlistSongs(UUID)
     case playlistEditor(UUID)
     case appearance
-    case about
     case nowPlaying
 }

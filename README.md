@@ -77,7 +77,7 @@ I make music and end up with demos that are not on streaming. Those files usuall
 
 ### Player Tab / Main Menu
 
-The main menu has Songs, Playlists, Now Playing, Import Song, Appearance, and About. The wheel moves through the menu and the center button opens the selected item. Tapping a row does not activate it, so the upper display behaves like a non-touch click-wheel player. Playlist management swipes remain available.
+The main menu has Songs, Playlists, Now Playing, Import Song, and Appearance. The wheel moves through the menu and the center button opens the selected item. Tapping a row does not activate it, so the upper display behaves like a non-touch click-wheel player. Playlist management swipes remain available.
 
 ### Songs and Playlists in the Nano Display
 
@@ -91,9 +91,9 @@ Shows the local imported library in a `UITableView`. Selecting a row passes that
 
 Now Playing is a state inside the nano's upper display, not a separate full-screen page. It shows the cover, title, artist, album, progress, time, and a live volume indicator while the click wheel stays visible. Rotating the wheel changes volume in real time and moves the indicator. `MENU` returns to the Songs or playlist list that started playback.
 
-### Appearance and About
+### Appearance
 
-Appearance and About open inside the upper display instead of using iOS popups. Appearance is a wheel-controlled color list with a checkmark beside the current color. About shows local library and version information. `MENU` returns to the main menu from either screen.
+Appearance opens inside the upper display instead of using an iOS popup. It is a wheel-controlled color list with a checkmark beside the current color. `MENU` returns to the main menu.
 
 ### Import Type / Edit Song
 
@@ -259,7 +259,7 @@ The first version proved that the wheel idea could work, but it still used place
 - [x] Added remote play, pause, seek, previous, and next controls plus interruption handling.
 - [x] Moved the Songs browser into the nano display with full wheel navigation.
 - [x] Added persistent playlists, playlist queues, and Library membership controls.
-- [x] Moved Appearance and About into the nano display and made Player navigation wheel-only.
+- [x] Moved Appearance into the nano display and made Player navigation wheel-only.
 - [x] Fixed keyboard avoidance so the Genre field stays visible while typing.
 - [ ] Run the final Xcode build and simulator test.
 - [ ] Record and add the final video.
@@ -295,13 +295,6 @@ The Unit 8 video is being kept to show the earlier milestone, as required.
 
 A free Apple Account works for personal testing, but its development install expires after seven days. Run the project from Xcode again to reinstall it. A paid Apple Developer membership is only needed for longer distribution methods such as TestFlight or the App Store.
 
-## Demo Day Files
-
-- [`DEMO_DAY_FINAL_SCRIPT.md`](DEMO_DAY_FINAL_SCRIPT.md) — the timed script to rehearse and use for the four-minute presentation.
-- [`DEMO_DAY_CHEAT_SHEET.md`](DEMO_DAY_CHEAT_SHEET.md) — the short presentation order and quick answers.
-- [`DEMO_WALKTHROUGH.md`](DEMO_WALKTHROUGH.md) — the full four-minute script and code explanation.
-- [`FINAL_TESTING_CHECKLIST.md`](FINAL_TESTING_CHECKLIST.md) — the device test that must pass before recording.
-
 ## Current Status
 
-The final rubric features are implemented, including the wheel-only Player display, embedded Songs, in-display Appearance and About screens, persistent playlists, background playback, and Lock Screen controls. The remaining work is device verification: build it in Xcode, run the complete checklist on the iPhone, fix any issue Xcode reports, and record the final video.
+The final rubric features are implemented, including the wheel-only Player display, embedded Songs, in-display Appearance, persistent playlists, background playback, and Lock Screen controls. The remaining work is device verification: build it in Xcode, test it on the iPhone, fix any issue Xcode reports, and record the final video.
